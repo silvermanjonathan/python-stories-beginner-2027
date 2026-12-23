@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A letter counter, out of one number</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--teal:#0E4D52;--deep:#0A3A3E;--cream:#FFFDF7;--gold:#F2D89B;--ochre:#D99B12;--ink:#17181B;
+--mono:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--cream);font:500 17px/1.5 'DM Sans',system-ui,sans-serif;overflow:hidden}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#top{background:var(--teal);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 28px;padding:12px 32px 12px 20px;height:57vh;height:57dvh}
+#stage{position:relative;height:100%}
+canvas{width:100%;height:100%;display:block}
+#say{display:flex;flex-direction:column;justify-content:center;gap:22px}
+h1{font:700 17px/1.3 'DM Sans',sans-serif;margin:0;color:var(--gold)}
+#words{margin:0;font:700 clamp(18px,min(2.35vw,4.2vh),40px)/1.32 'Bricolage Grotesque','DM Sans',sans-serif;min-height:6.6em}
+#words span{opacity:.5}#words span.on{opacity:1}
+#list{font:500 clamp(13px,min(1.25vw,2.2vh),21px)/1.5 var(--mono);background:var(--deep);border-radius:6px;padding:.7em .9em}
+#list div{white-space:nowrap;overflow:hidden}
+#list b{font-weight:700;color:var(--gold)}
+#list i{font-style:normal;background:var(--cream);color:var(--ink);border-radius:4px;padding:.05em .4em;margin-right:.35em}
+#list i.new{background:var(--gold)}
+#code{background:#fff;color:#1F1F1F;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#file{background:#EDE7D9;color:var(--ink);font:700 clamp(13px,1.1vw,18px)/1 var(--mono);padding:.6em 20px;display:flex;justify-content:space-between;gap:12px}
+#view{position:relative;overflow:hidden}
+#lines{position:absolute;left:0;top:0;font:500 clamp(14px,min(1.55vw,2.8vh),30px)/1.5 var(--mono);white-space:pre;font-variant-ligatures:none;will-change:transform;min-width:100%}
+.ln{height:1.5em;padding-right:1em}
+.ln u{display:inline-block;width:3.6em;padding-right:1em;text-align:right;text-decoration:none;color:#595959}
+.ln.new{background:#FBF2DC}.ln.new u{color:#17181B;font-weight:700;box-shadow:inset 6px 0 var(--ochre)}
+.g{display:inline-block;width:4ch;height:1.5em;vertical-align:top;box-shadow:inset 5px 0 #595959}
+.sel{background:#ADD6FF}
+#lines em{display:inline-block;width:3px;margin-right:-3px;height:1.25em;vertical-align:-.25em;background:#17181B}
+.k{color:#8A00B0}.s{color:#0000FF}.f{color:#6A4E14}.c{color:#135C70}.v{color:#001080}.n{color:#00579A}.q{color:#A31515}.e{color:#B00000}.d{color:#035F3E}.m{color:#006400}
+#bar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--deep)}
+button,select{font:700 16px/1 'DM Sans',sans-serif;height:44px;border-radius:6px;border:2px solid #5d8a8d;background:transparent;color:var(--cream);padding:0 14px;cursor:pointer;flex:none}
+select option{color:#17181B}
+#play{background:var(--gold);border-color:var(--gold);color:var(--ink);width:92px}
+button:hover,select:hover{border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+#seek{flex:1;height:44px;accent-color:var(--ochre);cursor:pointer;margin:0}
+#clock{font:500 15px var(--mono);flex:none}
+#after{position:absolute;left:43%;top:54%;transform:translate(-50%,-50%);white-space:nowrap;padding:18px 28px;border-radius:6px;font-weight:700;font-size:22px;text-decoration:none;background:var(--gold);color:var(--ink);box-shadow:0 6px 0 rgba(10,58,62,.55)}
+#big{position:absolute;left:43%;top:54%;white-space:nowrap;transform:translate(-50%,-50%);height:auto;padding:20px 34px;font-size:26px;background:var(--gold);border:0;color:var(--ink);box-shadow:0 6px 0 rgba(10,58,62,.55)}
+[hidden]{display:none!important}
+.film #bar{display:none}
+#code{position:relative}
+#quiz{position:absolute;inset:0;z-index:2;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,24px);padding:10px 32px;overflow:auto}
+#quiz p{margin:0;max-width:none}
+#ask{font:700 clamp(18px,min(2.1vw,3.8vh),40px)/1.25 'Bricolage Grotesque','DM Sans',sans-serif}
+#opts{display:flex;gap:16px}
+#opts button{flex:1 1 0;height:auto;min-height:64px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;white-space:normal;background:#fff;color:var(--ink);border:3px solid var(--teal);padding:.7em .8em;font:700 clamp(15px,min(1.45vw,2.6vh),28px)/1.3 var(--mono);font-variant-ligatures:none}
+#opts i{font-style:normal;margin-block:auto}#opts button:has(span) i{margin-block:0}
+#opts b{display:inline-block;background:var(--teal);color:var(--cream);border-radius:4px;padding:0 .45em;margin-right:.55em;font-family:'DM Sans',sans-serif}
+#opts span{display:block;font:500 clamp(14px,min(1.35vw,2.4vh),26px)/1.35 'DM Sans',sans-serif;margin-top:.5em}
+#opts .no{border-color:#8d9195;border-style:dashed}#opts .no b{background:#595959}
+#opts .yes{background:#E8F1E9;border-color:#1D5B39}#opts .yes b{background:#1D5B39}
+#foot{display:flex;align-items:center;gap:20px;min-height:44px;font-size:clamp(15px,1.4vw,26px);font-weight:700}
+#words code,#ask code,#opts span code{font:700 .9em var(--mono);font-variant-ligatures:none;border-radius:5px;padding:.04em .32em;white-space:nowrap}
+#words code{background:var(--gold);color:var(--ink)}#ask code,#opts span code{background:#EDE7D9;color:var(--ink)}
+#foot code{font:700 1em var(--mono);font-variant-ligatures:none;white-space:pre-wrap}
+#more{background:var(--teal);border-color:var(--teal);color:var(--cream);margin-left:auto}
+.film #more{display:none}#count{margin-left:auto;color:var(--teal)}#more{margin-left:0}
+@media(max-width:760px){
+#quiz{padding:8px 14px;top:-112px;justify-content:flex-start;gap:7px}#ask{font-size:17px}#opts{flex-direction:column;gap:6px}
+#opts button{flex:none;min-height:44px;padding:7px 10px}#opts span{margin-top:2px}#foot{flex-wrap:wrap;gap:6px}#more{height:44px}
+#top{grid-template-columns:minmax(0,1fr);height:auto;padding:8px 14px 12px;gap:8px}
+#stage{height:auto;aspect-ratio:760/464;max-height:36vh}
+#say{justify-content:flex-start;gap:8px}h1{display:none}
+#words{min-height:6.7em;font-size:18px}#big{font-size:20px;padding:16px 24px}#after{font-size:16px;padding:14px 16px}
+#bar{flex-wrap:wrap;padding:6px 14px;justify-content:space-between}#seek{order:-1;flex:1 0 100%;height:30px}#clock{display:none}#full{display:none}
+button,select{padding:0 11px}}
+@media(min-width:480px) and (max-width:760px){#opts{display:grid;grid-template-columns:1fr 1fr}}
+
+#app{position:relative}
+#top{position:relative}
+#top #quiz{padding:12px 32px}
+#ask{font-size:clamp(20px,min(2.7vw,4.8vh),50px)}
+#opts button{font-size:clamp(17px,min(1.9vw,3.4vh),36px)}
+#opts span{font-size:clamp(15px,min(1.55vw,2.8vh),30px)}
+.try #lines{font-size:clamp(15px,min(2.1vw,3.7vh),40px)}
+.ln.at{background:#FBF2DC}.ln.at u{color:#17181B;font-weight:700;box-shadow:inset 6px 0 var(--ochre)}
+#words{min-height:0}#say{justify-content:space-between;padding-block:4px}#list{min-height:9em}#list div{white-space:pre}
+#jump{max-width:190px}
+a.go{color:var(--gold);font-weight:700;flex:none}
+@media(max-width:760px){#top #quiz{top:0;inset:0;padding:10px 14px;justify-content:center}#words{min-height:6.6em}#list{min-height:8.9em;font-size:13px}.try #lines{font-size:13.2px}#jump{max-width:112px}#speed,a.go{display:none}
+#ask{font-size:19px}#opts{display:flex}#opts button{font-size:16px}#opts span{font-size:15px}}
+#say h1{font-size:19px}#list .out{margin-top:.5em}#list div{overflow:hidden;text-overflow:ellipsis}
+#app:not(.try) #list{min-height:0}
+#top #quiz{top:0}
+#top{grid-template-rows:minmax(0,1fr)}#say{overflow:hidden;gap:10px}#words{flex:none}#list{overflow:hidden;flex:0 1 auto}.try #list{min-height:min(9em,34%)}
+#list .vs{display:flex;flex-wrap:wrap;gap:.1em 1.6em;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.08em}
+.film #top{padding-bottom:14px}
+#code #ask{font-size:clamp(18px,min(1.95vw,3.45vh),38px)}#quiz{justify-content:safe center!important}#opts button{overflow-wrap:anywhere}#code #quiz{gap:clamp(6px,1.6vh,20px)}
+@media(max-width:760px){#top{grid-template-rows:auto auto}#app #list{min-height:9.2em}#code #ask{font-size:18px}h1#name{display:block;font-size:15px}#code #quiz{top:-150px;justify-content:center}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="top">
+<div id="stage"><canvas id="cv" role="img" aria-label="The running program, or a picture of what the code does"></canvas><button id="big">Play</button></div>
+<div id="say"><h1 id="name"></h1><p id="words"></p><div id="list"></div></div>
+</div>
+<div id="code"><div id="file"><span id="fname"></span><span id="status"></span></div><div id="view"><div id="lines"></div></div>
+<div id="quiz" hidden><p id="ask"></p><div id="opts"></div><div id="foot"><span id="note"></span><span id="count"></span><button id="more"></button></div></div></div>
+<div id="bar">
+<button id="play">Play</button><button id="prev">Back</button><button id="next">Next</button>
+<input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Place in the lesson">
+<span id="clock"></span>
+<select id="jump" aria-label="Part"></select>
+<select id="speed" aria-label="Speed"><option value="0.6">Slower</option><option value="1" selected>Normal</option><option value="1.5">Faster</option></select>
+<a class="go" href="../beginner_stories_hub.html">All stories</a>
+</div>
+</div>
+<script>
+{
+const D={"title":"A letter counter, out of one number","slug":"chain_03_counting","kind":"term","names":["One letter at a time","A list of counters","Keys and values","Is it in there?","Get, or 0"],"segs":[{"a":0.0,"n":0,"say":"If you walk through a message one letter at a time and add 1 whenever you land on an E, you've got a letter counter.","w":[0.25,0.552,0.897,1.285,1.803,2.062,2.579,2.925,3.399,3.701,3.96,4.348,4.693,5.038,5.297,5.858,6.203,6.591,6.893,7.195,7.777,8.252,8.597,8.855,9.33],"doc":"story","run":"s0","f":0,"ra":43.532,"rate":5,"e":47.532},{"a":47.532,"n":0,"say":"But it only counts the E's. All the T's and O's slip past.","w":[47.782,48.127,48.429,48.817,49.292,49.637,50.305,50.65,50.995,51.341,51.686,52.031,52.419],"doc":"story","run":"s0","f":14,"ra":47.632,"rate":5,"e":53.73},{"a":53.73,"n":0,"say":"So you set up another counter for T and another one for O, and you add a gate for each.","w":[53.98,54.282,54.627,54.973,55.274,55.792,56.31,56.655,56.914,57.259,57.776,58.122,58.467,59.049,59.394,59.739,60.084,60.343,60.731,61.076],"doc":"story","run":"s1","f":0,"ra":80.026,"rate":5,"e":88.026},{"a":88.026,"n":0,"say":"But the alphabet has 26 letters. You would have to write 26 counters and 26 gates, all the way down the page.","w":[88.276,88.621,88.966,89.527,89.872,90.174,91.015,91.36,91.791,92.179,92.481,92.913,93.215,93.775,94.121,94.423,95.177,95.522,95.867,96.212,96.601,96.946],"doc":"story","run":"s1","f":22,"ra":88.126,"rate":5,"show":8,"e":98.257},{"a":98.257,"n":0,"say":"So you put 26 zeros in a row, one for each letter, and you look up which one to add to.","w":[98.507,98.809,99.154,99.499,99.801,100.233,100.535,100.793,101.462,101.807,102.152,102.54,103.338,103.683,104.028,104.416,104.718,105.149,105.495,105.796,106.142],"doc":"story","run":"s2","f":0,"ra":153.533,"rate":5,"e":165.533},{"a":165.533,"n":0,"say":"That's a list of counters. Now every letter lands in its own slot. But the message has no Z in it, and the program says there are two.","w":[165.783,166.258,166.517,166.905,167.207,168.091,168.436,168.867,169.342,169.773,170.075,170.42,170.765,171.477,171.822,172.167,172.685,173.03,173.332,173.59,173.892,174.517,174.863,175.208,175.725,176.114,176.545,176.89],"doc":"story","run":"s2","f":45,"ra":165.633,"rate":5,"e":178.158},{"a":178.158,"n":0,"say":"The two spaces fell into the last slot, because the alphabet has no space in it.","w":[178.408,178.753,179.098,179.573,179.961,180.349,180.695,181.083,181.794,182.312,182.657,183.218,183.563,183.865,184.296,184.598],"doc":"story","run":"s2","f":66,"ra":178.258,"rate":5,"show":5,"e":185.823},{"a":185.823,"n":0,"say":"So you throw away the numbered slots, and you label each counter with the letter itself.","w":[186.073,186.375,186.72,187.152,187.54,187.885,188.446,189.2,189.545,189.89,190.322,190.71,191.228,191.616,191.961,192.435],"doc":"story","run":"s3","f":0,"ra":227.055,"rate":5,"e":232.055},{"a":232.055,"n":0,"say":"That's a dictionary. But it stops at the very first letter. You asked it to add 1 to the M, and there is no M in there yet.","w":[232.305,232.78,233.038,234.009,234.354,234.656,235.087,235.389,235.734,236.122,236.554,237.351,237.696,238.128,238.43,238.732,239.077,239.336,239.638,239.983,240.565,240.91,241.341,241.643,241.945,242.204,242.506,242.937],"doc":"story","run":"s3","f":3,"ra":232.155,"rate":5,"e":244.205},{"a":244.205,"n":0,"say":"So you look inside first. If the letter is already in there, you add 1. If it isn't, you put it in with a 1.","w":[244.455,244.757,245.102,245.491,245.965,246.72,247.022,247.367,247.841,248.143,248.661,248.963,249.717,250.062,250.408,250.99,251.291,251.593,252.348,252.693,253.038,253.34,253.642,254.03,254.289],"doc":"story","run":"s4","f":0,"ra":283.51,"rate":5,"e":295.51},{"a":295.51,"n":0,"say":"Now every letter gets its own counter, and so does the space. But it takes four lines to add 1.","w":[295.76,296.105,296.536,297.011,297.399,297.744,298.089,298.93,299.275,299.577,299.965,300.31,301.065,301.41,301.712,302.143,302.532,302.963,303.265,303.61],"doc":"story","run":"s4","f":37,"ra":295.61,"rate":5,"show":4,"e":304.792},{"a":304.792,"n":0,"say":"So you squeeze those four lines into one. You get the old count, or 0 if there isn't one, and you add 1.","w":[305.042,305.344,305.689,306.207,306.638,307.026,307.458,307.846,308.514,308.859,309.204,309.549,309.895,310.649,310.951,311.21,311.512,311.943,312.375,313.043,313.388,313.733,314.078],"doc":"story","run":"s5","f":0,"ra":340.188,"rate":5,"e":350.188},{"a":350.188,"n":0,"say":"Congratulations! You just built a counter for every letter there is, out of one number that goes up by 1.","w":[350.438,351.624,351.969,352.357,352.788,353.047,353.565,353.91,354.341,354.816,355.247,355.872,356.217,356.519,356.864,357.339,357.727,358.115,358.417,358.719],"doc":"story","run":"s5","f":0,"ra":350.288,"rate":4,"tour":1,"e":360.288},{"a":361.088,"e":372.932,"n":1,"say":"This line starts the loop. Each time around, the loop variable `ch` holds one letter. How does the loop know when to stop?","w":[361.338,361.726,362.114,362.589,362.934,363.645,364.033,364.422,365.219,365.564,365.953,366.513,366.902,367.333,367.678,368.476,368.821,369.209,369.554,369.942,370.331,370.719,371.021],"doc":"step5","rows":[3],"run":"s5","f":0,"ra":361.088,"rate":2.5},{"a":372.932,"e":406.945,"n":1,"say":"Here is a short message, and a counter that goes up by 1 for each letter.","w":[373.182,373.571,373.872,374.131,374.563,375.403,375.749,376.007,376.525,376.913,377.302,377.603,377.905,378.164,378.509,378.898],"doc":"try1","frames":[{"line":-1,"st":[{"f":"","v":{}}],"chg":[],"out":[]}],"fa":0,"look":1},{"a":406.945,"e":434.839,"n":1,"say":"A `for` loop takes the characters in order, one each time around. It stops after the last one.","w":[425.595,425.854,426.285,426.673,427.105,427.45,428.097,428.399,429.153,429.499,429.887,430.275,431.073,431.375,431.806,432.237,432.582,432.971],"doc":"try1","frames":[{"line":0,"st":[{"f":"","v":{"message":"NOON"}}],"chg":["message"],"out":[]},{"line":1,"st":[{"f":"","v":{"message":"NOON","count":0}}],"chg":["count"],"out":[]},{"line":2,"st":[{"f":"","v":{"message":"NOON","count":0,"ch":"N"}}],"chg":["ch"],"out":[],"hl":{"message":0}},{"line":3,"st":[{"f":"","v":{"message":"NOON","count":1,"ch":"N"}}],"chg":["count"],"out":[]},{"line":2,"st":[{"f":"","v":{"message":"NOON","count":1,"ch":"O"}}],"chg":["ch"],"out":[],"hl":{"message":1}},{"line":3,"st":[{"f":"","v":{"message":"NOON","count":2,"ch":"O"}}],"chg":["count"],"out":[]},{"line":2,"st":[{"f":"","v":{"message":"NOON","count":2,"ch":"O"}}],"chg":[],"out":[],"hl":{"message":2}},{"line":3,"st":[{"f":"","v":{"message":"NOON","count":3,"ch":"O"}}],"chg":["count"],"out":[]},{"line":2,"st":[{"f":"","v":{"message":"NOON","count":3,"ch":"N"}}],"chg":["ch"],"out":[],"hl":{"message":3}},{"line":3,"st":[{"f":"","v":{"message":"NOON","count":4,"ch":"N"}}],"chg":["count"],"out":[]},{"line":2,"st":[{"f":"","v":{"message":"NOON","count":4,"ch":"N"}}],"chg":[],"out":[],"cap":"the loop is finished"},{"line":4,"st":[{"f":"","v":{"message":"NOON","count":4,"ch":"N"}}],"chg":[],"out":["4"]}],"fa":406.945,"look":1.5,"quiet":1},{"a":434.839,"e":443.633,"n":1,"say":"So for `MEET\u0002AT\u0002NOON` the loop goes around 12 times. The two spaces are characters too.","w":[435.089,435.391,435.736,436.556,436.901,437.289,437.677,438.152,438.454,439.208,439.553,439.898,440.373,440.718,441.365],"doc":"step5","rows":[3],"run":"s5","f":0,"ra":434.839,"rate":2.5},{"a":443.633,"e":455.866,"n":2,"say":"Here is the version with the list. It said there were two Z's, but the message had none. What does `find` give for a space?","w":[443.883,444.271,444.573,444.919,445.436,445.824,446.17,446.881,447.183,447.571,448.002,448.391,448.736,449.404,449.749,450.094,450.612,450.957,451.668,452.057,452.445,452.919,453.308,453.653,453.911],"doc":"step2","rows":[5,6],"run":"s2","f":66,"ra":443.633,"rate":5},{"a":455.866,"e":489.237,"n":2,"say":"We look for the letter B in a short alphabet. Then we look for a space.","w":[456.116,456.418,456.806,457.151,457.496,457.971,458.23,458.532,458.79,459.222,460.106,460.494,460.796,461.184,461.529,461.788],"doc":"try2","frames":[{"line":-1,"st":[{"f":"","v":{}}],"chg":[],"out":[]}],"fa":0,"look":1},{"a":489.237,"e":502.294,"n":2,"say":"`find` gives the index of a character. When it cannot find it, it gives -1.","w":[494.387,494.862,495.293,495.638,496.069,496.371,496.63,497.557,497.945,498.247,498.722,499.11,499.735,500.037,500.469],"doc":"try2","frames":[{"line":0,"st":[{"f":"","v":{"ALPHABET":"ABCD"}}],"chg":["ALPHABET"],"out":[]},{"line":1,"st":[{"f":"","v":{"ALPHABET":"ABCD"}}],"chg":[],"out":["1"]},{"line":2,"st":[{"f":"","v":{"ALPHABET":"ABCD"}}],"chg":[],"out":["1","-1"]}],"fa":489.237,"look":1.5,"quiet":1},{"a":502.294,"e":532.868,"n":2,"say":"Now we use that -1 as an index in a list of counters.","w":[502.544,502.889,503.191,503.536,503.924,504.226,504.528,504.83,505.261,505.563,505.822,506.21,506.512],"doc":"try2","frames":[{"line":2,"st":[{"f":"","v":{"ALPHABET":"ABCD"}}],"out":["1","-1"]}],"fa":0,"look":1},{"a":532.868,"e":547.391,"n":2,"say":"An index of -1 is the last item. So Python did not stop. It added 1 to the wrong counter.","w":[538.018,538.32,538.751,539.053,539.355,539.657,540.002,540.391,541.102,541.404,541.878,542.223,542.569,543.28,543.582,544.013,544.272,544.574,544.919,545.351],"doc":"try2","frames":[{"line":3,"st":[{"f":"","v":{"ALPHABET":"ABCD","counts":[0,0,0,0]}}],"chg":["counts"],"out":["1","-1"]},{"line":4,"st":[{"f":"","v":{"ALPHABET":"ABCD","counts":[0,0,0,1]}}],"chg":["counts"],"out":["1","-1"],"hl":{"counts":-1}},{"line":5,"st":[{"f":"","v":{"ALPHABET":"ABCD","counts":[0,0,0,1]}}],"chg":[],"out":["1","-1","[0, 0, 0, 1]"]}],"fa":532.868,"look":1.5,"quiet":1},{"a":547.391,"e":559.011,"n":2,"say":"In the big list the last counter belongs to Z. The message has two spaces, so the program said there were two Z's.","w":[547.641,547.943,548.288,548.633,549.022,549.367,549.755,550.273,550.79,551.092,551.674,552.019,552.537,552.882,553.227,554.025,554.327,554.672,555.19,555.578,556.009,556.397,556.743],"doc":"step2","rows":[5,6],"run":"s2","f":66,"ra":547.391,"rate":5},{"a":559.011,"e":567.944,"n":3,"say":"The curly brackets make an empty dictionary. A dictionary keeps pairs. What is in a pair?","w":[559.261,559.606,560.037,560.598,560.986,561.288,561.72,562.69,562.949,563.596,564.027,564.782,565.17,565.472,565.774,566.033],"doc":"step5","rows":[2,6,7],"run":"s5","f":0,"ra":559.011,"rate":2.5},{"a":567.944,"e":599.683,"n":3,"say":"We put two pairs in. Then we change one of them.","w":[568.194,568.496,568.841,569.186,569.617,570.243,570.631,570.933,571.407,571.752,572.054],"doc":"try3","frames":[{"line":-1,"st":[{"f":"","v":{}}],"chg":[],"out":[]}],"fa":0,"look":1},{"a":599.683,"e":620.183,"n":3,"say":"In each pair, the first part is the key and the second part is the value. Here the key is a letter and the value is its count.","w":[607.833,608.135,608.523,609.235,609.58,610.011,610.399,610.701,611.046,611.391,611.737,612.082,612.556,612.944,613.246,613.591,614.346,614.734,615.079,615.424,615.726,615.985,616.46,616.805,617.15,617.581,617.883,618.228],"doc":"try3","frames":[{"line":0,"st":[{"f":"","v":{"counts":{"{}":[]}}}],"chg":["counts"],"out":[]},{"line":1,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]}}}],"chg":["counts"],"out":[],"hl":{"counts":"M"}},{"line":2,"st":[{"f":"","v":{"counts":{"{}":[["M",1],["E",1]]}}}],"chg":["counts"],"out":[],"hl":{"counts":"E"}},{"line":3,"st":[{"f":"","v":{"counts":{"{}":[["M",1],["E",2]]}}}],"chg":["counts"],"out":[],"hl":{"counts":"E"}},{"line":4,"st":[{"f":"","v":{"counts":{"{}":[["M",1],["E",2]]}}}],"chg":[],"out":["{'M': 1, 'E': 2}"]}],"fa":599.683,"look":1.5,"quiet":1},{"a":620.183,"e":631.673,"n":3,"say":"At the end, the loop takes the keys one at a time, and `counts[ch]` looks up the value that goes with each key.","w":[620.433,620.735,621.08,621.748,622.093,622.481,622.913,623.258,623.646,623.991,624.293,624.552,625.263,625.608,626.342,626.773,627.075,627.42,627.852,628.24,628.628,629.016,629.405],"doc":"step5","rows":[2,6,7],"run":"s5","f":0,"ra":620.183,"rate":2.5},{"a":631.673,"e":643.841,"n":4,"say":"This is the version with four lines. The operator `in` checks if the letter is a key in the dictionary. Why must it check first?","w":[631.923,632.311,632.613,632.958,633.476,633.864,634.252,635.007,635.352,635.913,636.301,636.775,637.077,637.422,637.897,638.199,638.458,638.803,639.105,639.45,640.42,640.765,641.153,641.455,641.887],"doc":"step4","rows":[4,6],"run":"s4","f":0,"ra":631.673,"rate":4},{"a":643.841,"e":676.661,"n":4,"say":"The dictionary has one key, M. We check for M, and then we check for E.","w":[644.091,644.436,645.083,645.428,645.774,646.442,647.024,647.326,647.757,648.102,648.684,649.029,649.418,649.719,650.151,650.496],"doc":"try4","frames":[{"line":-1,"st":[{"f":"","v":{}}],"chg":[],"out":[]}],"fa":0,"look":1},{"a":676.661,"e":688.791,"n":4,"say":"`in` gives True when the key is there, and False when it is not.","w":[681.811,682.199,682.631,683.019,683.407,683.752,684.097,684.399,685.154,685.499,685.93,686.318,686.62,686.922],"doc":"try4","frames":[{"line":0,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]}}}],"chg":["counts"],"out":[]},{"line":1,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]}}}],"chg":[],"out":["True"]},{"line":2,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]}}}],"chg":[],"out":["True","False"]}],"fa":676.661,"look":1.5,"quiet":1},{"a":688.791,"e":715.509,"n":4,"say":"Now we do not check. We go straight to the value for E.","w":[689.041,689.386,689.688,689.99,690.335,691.089,691.391,691.693,692.254,692.556,692.901,693.332,693.677],"doc":"try4","frames":[{"line":2,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]}}}],"out":["True","False"]}],"fa":0,"look":1},{"a":715.509,"e":726.321,"n":4,"say":"Looking up a key that is not there stops the program. That is what happened with the M.","w":[717.659,718.177,718.479,718.737,719.083,719.471,719.773,720.118,720.549,720.981,721.326,722.166,722.555,722.857,723.245,723.806,724.194,724.539],"doc":"try4","frames":[{"line":3,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]}}}],"chg":[],"out":["True","False","KeyError: 'E'"],"err":1,"hl":{"counts":"E"}}],"fa":715.509,"look":1.5,"quiet":1},{"a":726.321,"e":735.676,"n":4,"say":"So the gate sends each new letter to the `else`, where it goes in with a count of 1.","w":[726.571,726.873,727.218,727.606,728.038,728.426,728.771,729.245,729.547,729.893,730.69,731.122,731.424,731.812,732.114,732.502,732.761,733.192,733.494],"doc":"step4","rows":[4,6],"run":"s4","f":0,"ra":726.321,"rate":4},{"a":735.676,"e":746.68,"n":5,"say":"This one line does the job of the four. Python works out the right side first. What does `get` do with the 0?","w":[735.926,736.314,736.659,737.048,737.436,737.781,738.126,738.428,738.773,739.484,739.959,740.39,740.735,741.081,741.512,741.9,742.655,743.043,743.431,743.863,744.164,744.553,744.898],"doc":"step5","rows":[4],"run":"s5","f":0,"ra":735.676,"rate":2.5},{"a":746.68,"e":782.01,"n":5,"say":"We run the same line for two letters. M is in the dictionary, and E is not.","w":[746.93,747.232,747.577,747.922,748.31,748.698,749.044,749.389,750.229,750.488,750.79,751.092,751.437,752.407,752.753,753.011,753.313],"doc":"try5","frames":[{"line":-1,"st":[{"f":"","v":{}}],"chg":[],"out":[]}],"fa":0,"look":1},{"a":782.01,"e":803.504,"n":5,"say":"`get` gives the value for a key. When the key is missing, it gives the second value, which is 0 here.","w":[793.16,793.591,794.023,794.368,794.799,795.144,795.403,796.071,796.46,796.805,797.15,797.452,798.293,798.595,799.026,799.371,799.845,800.6,801.031,801.333,801.592],"doc":"try5","frames":[{"line":0,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]}}}],"chg":["counts"],"out":[]},{"line":1,"st":[{"f":"","v":{"counts":{"{}":[["M",1]]},"ch":"M"}}],"chg":["ch"],"out":[]},{"line":2,"st":[{"f":"","v":{"counts":{"{}":[["M",2]]},"ch":"M"}}],"chg":["counts"],"out":[],"hl":{"counts":"M"}},{"line":1,"st":[{"f":"","v":{"counts":{"{}":[["M",2]]},"ch":"E"}}],"chg":["ch"],"out":[]},{"line":2,"st":[{"f":"","v":{"counts":{"{}":[["M",2],["E",1]]},"ch":"E"}}],"chg":["counts"],"out":[],"hl":{"counts":"E"}},{"line":1,"st":[{"f":"","v":{"counts":{"{}":[["M",2],["E",1]]},"ch":"E"}}],"chg":[],"out":[],"cap":"the loop is finished"},{"line":3,"st":[{"f":"","v":{"counts":{"{}":[["M",2],["E",1]]},"ch":"E"}}],"chg":[],"out":["{'M': 2, 'E': 1}"]}],"fa":782.01,"look":1.5,"quiet":1},{"a":803.504,"e":813.829,"n":5,"say":"So the first time a letter comes along, its count goes from nothing to 1, and there is no error.","w":[803.754,804.055,804.401,804.832,805.22,805.479,805.954,806.385,807.139,807.485,807.916,808.304,808.692,809.21,809.512,810.094,810.439,810.87,811.172,811.474],"doc":"step5","rows":[4],"run":"s5","f":0,"ra":803.504,"rate":2.5},{"a":813.829,"e":821.829,"n":5,"say":"That is the whole program. It is shorter than the first version with three counters, and it counts every letter.","w":[814.079,814.467,814.769,815.114,815.545,816.386,816.688,816.99,817.508,817.896,818.241,818.673,819.19,819.578,820.01,820.894,821.239,821.541,822.015,822.447],"doc":"step5","rows":[],"tour":1,"run":"s5","f":0,"ra":813.829,"rate":4}],"quiz":[{"a":10.571,"r":22.571,"e":29.571,"ask":"We have to check if each letter is an E. Which comparison operator do we need?","note":"`if ch ____ \"E\":`","say":[["=",0,"One equals sign stores a value. It does not compare."],["==",1,"The comparison operator `==` checks if two values are the same."],["!=",0,"`!=` checks if two values are different."]],"top":0},{"a":112.55,"r":124.55,"e":131.55,"ask":"We need 26 zeros in one list. Which line makes that list?","note":"","say":[["counts = [0] * 26",1,"This repeats the list 26 times, so it holds 26 zeros."],["counts = 0 * 26",0,"That is 0 times 26. The answer is the number 0."],["counts = [26]",0,"That is a list with one item in it, the number 26."]],"top":0},{"a":195.183,"r":207.183,"e":214.183,"ask":"We want to look up a count with a letter, like `counts[\"M\"]`. Which one should `counts` be?","note":"","say":[["[]",0,"This is an empty list. A list is looked up with a number, not a letter."],["{}",1,"This is an empty dictionary. It is looked up with a key, and the key can be a letter."],["\"\"",0,"This is an empty string. We cannot store counts in it."]],"top":0},{"a":255.271,"r":267.271,"e":274.271,"ask":"We have to check if the letter is already a key in the dictionary. Which gate do we need?","note":"","say":[["if ch == counts:",0,"That compares one letter with the whole dictionary. They are never the same."],["if counts in ch:",0,"That looks for the dictionary inside the letter. It is the wrong way around."],["if ch in counts:",1,"The operator `in` checks if the letter is one of the keys."]],"top":0},{"a":315.06,"r":327.06,"e":334.06,"ask":"`counts.get(ch,\u00020)` gives the count for a letter. What does it give when the letter is not in the dictionary?","note":"","say":[["0",1,"The second value is what you get when the key is missing."],["KeyError",0,"`counts[ch]` stops with that error. `get` does not."],["1",0,"The line adds 1 after `get` has given its answer."]],"top":0},{"a":389.645,"r":399.645,"e":406.645,"ask":"What does `print(count)` show?","note":"","say":[["4",1,"The message has four characters, so the loop goes around four times."],["2",0,"The message has two different letters, but the loop visits every one, even a repeat."],["1",0,"That is the count after the first time around."]],"top":1},{"a":471.937,"r":481.937,"e":488.937,"ask":"The first `print` shows `1`, because Python counts from 0. What does the second `print` show?","note":"","say":[["0",0,"0 is the place of the letter A."],["-1",1,"`find` gives -1 when the character is not there."],["4",0,"There is nothing at 4. The last letter, D, is at 3."]],"top":1},{"a":515.568,"r":525.568,"e":532.568,"ask":"What does `print(counts)` show?","note":"","say":[["[1, 0, 0, 0]",0,"That is index 0, the first item."],["[0, 0, 0, 0]",0,"Index -1 is a real place in a list, so one of the counters changes."],["[0, 0, 0, 1]",1,"Index -1 means the last item in the list."]],"top":1},{"a":582.383,"r":592.383,"e":599.383,"ask":"What does `print(counts)` show?","note":"","say":[["{'M': 1, 'E': 1, 'E': 2}",0,"A key can be in a dictionary only once."],["{'M': 1, 'E': 2}",1,"The key E was already there, so its value changed from 1 to 2."],["{'M': 1, 'E': 3}",0,"The last line stores 2. It does not add 2 to the 1."]],"top":1},{"a":659.361,"r":669.361,"e":676.361,"ask":"The first `print` shows `True`. What does the second `print` show?","note":"","say":[["False",1,"E is not a key in this dictionary."],["KeyError",0,"`in` only checks. It does not look up the value, so there is no error."],["0",0,"`in` gives `True` or `False`, not a number."]],"top":1},{"a":698.209,"r":708.209,"e":715.209,"ask":"What happens on this line?","note":"","say":[["It shows 0",0,"Python does not guess a value for a key that is not there."],["It adds E",0,"Looking up a key never puts it in."],["KeyError",1,"The key is not there, so the program stops with an error."]],"top":1},{"a":764.71,"r":774.71,"e":781.71,"ask":"What does `print(counts)` show?","note":"","say":[["{'M': 2, 'E': 1}",1,"M had 1, so 1 + 1 is 2. E had nothing, so 0 + 1 is 1."],["{'M': 1, 'E': 0}",0,"The line adds 1 after `get` gives its answer."],["{'M': 2, 'E': 0}",0,"`get` gives 0 for E, and then the line adds 1."]],"top":1}],"docs":{"story":{"file":"counting.py","base":"","cls":"","edits":[{"s":0,"d":0,"t":"message = \"MEET AT NOON\"\n\ne_count = 0\nfor ch in message:\n    if ch == \"E\":\n        e_count = e_count + 1\n\nprint(f\"E: {e_count}\")","b":0,"a":29.771,"go":30.271,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,27,28,29,30,31,32,33,34,35,36,37,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,62,63,64,65,66,67,68,69,70,71,72,73,74,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128],"cps":9,"c":"vvvvvvv   qqqqqqqqqqqqqq  vvvvvvv   d kkk vv ss vvvvvvv      kk vv    qqq          vvvvvvv   vvvvvvv   d  fffff sqqqqsvvvvvvvsq "},{"s":37,"d":0,"t":"\nt_count = 0\no_count = 0","b":2,"a":62.187,"go":62.687,"n":[2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24],"cps":9,"c":" vvvvvvv   d vvvvvvv   d"},{"s":128,"d":0,"t":"\n    if ch == \"T\":\n        t_count = t_count + 1\n    if ch == \"O\":\n        o_count = o_count + 1","b":2,"a":65.281,"go":65.781,"n":[6,7,8,9,10,11,12,13,14,15,16,17,18,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,54,55,56,57,58,59,60,61,62,63,64,65,66,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96],"cps":9,"c":"     kk vv    qqq          vvvvvvv   vvvvvvv   d     kk vv    qqq          vvvvvvv   vvvvvvv   d"},{"s":248,"d":0,"t":"\nprint(f\"T: {t_count}\")\nprint(f\"O: {o_count}\")","b":2,"a":73.487,"go":73.987,"n":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46],"cps":9,"c":" fffff sqqqqsvvvvvvvsq  fffff sqqqqsvvvvvvvsq "},{"s":24,"d":0,"t":"\nALPHABET = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"","b":4,"a":107.167,"go":107.667,"n":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],"cps":9,"c":" nnnnnnnn   qqqqqqqqqqqqqqqqqqqqqqqqqqqq"},{"s":66,"d":35,"t":"counts = [0] * 26","b":4,"a":131.75,"go":132.75,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"cps":9,"c":"vvvvvv    d    dd"},{"s":103,"d":143,"t":"    slot = ALPHABET.find(ch)\n    counts[slot] = counts[slot] + 1","b":4,"a":134.789,"go":135.789,"n":[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64],"cps":9,"c":"    vvvv   nnnnnnnn ffff vv      vvvvvv vvvv    vvvvvv vvvv    d"},{"s":169,"d":68,"t":"for slot in range(26):\n    if counts[slot] > 0:\n        print(f\"{ALPHABET[slot]}: {counts[slot]}\")","b":4,"a":142.05,"go":143.05,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98],"cps":9,"c":"kkk vvvv ss ccccc dd       kk vvvvvv vvvv    d          fffff sqsnnnnnnnn vvvv sqqsvvvvvv vvvv sq "},{"s":24,"d":40,"t":"","b":7,"a":193.633,"go":194.633,"n":[],"cps":9,"c":""},{"s":35,"d":8,"t":"{}","b":7,"a":214.383,"go":215.383,"n":[1,2],"cps":9,"c":"  "},{"s":57,"d":64,"t":"    counts[ch] = counts[ch] + 1","b":7,"a":215.755,"go":216.755,"n":[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],"cps":9,"c":"    vvvvvv vv    vvvvvv vv    d"},{"s":90,"d":98,"t":"for ch in counts:\n    print(f\"{ch}: {counts[ch]}\")","b":7,"a":219.905,"go":220.905,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50],"cps":9,"c":"kkk vv ss vvvvvv      fffff sqsvvsqqsvvvvvv vv sq "},{"s":57,"d":31,"t":"    if ch in counts:\n        counts[ch] = counts[ch] + 1\n    else:\n        counts[ch] = 1","b":9,"a":274.471,"go":275.471,"n":[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,62,63,64,65,66,76,77,78,79,80,81,82,83,84,85,86,87,88,89],"cps":9,"c":"    kk vv ss vvvvvv          vvvvvv vv    vvvvvv vv    d     kkkk          vvvvvv vv    d"},{"s":57,"d":89,"t":"    counts[ch] = counts.get(ch, 0) + 1","b":11,"a":334.26,"go":335.26,"n":[5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38],"cps":9,"c":"    vvvvvv vv    vvvvvv fff vv  d    d"}]},"step5":{"file":"counting.py","base":"message = \"MEET AT NOON\"\n\ncounts = {}\nfor ch in message:\n    counts[ch] = counts.get(ch, 0) + 1\n\nfor ch in counts:\n    print(f\"{ch}: {counts[ch]}\")","cls":"vvvvvvv   qqqqqqqqqqqqqq  vvvvvv      kkk vv ss vvvvvvv      vvvvvv vv    vvvvvv fff vv  d    d  kkk vv ss vvvvvv      fffff sqsvvsqqsvvvvvv vv sq ","edits":[]},"try1":{"file":"try_it.py","base":"","cls":"","edits":[{"s":0,"d":0,"t":"message = \"NOON\"\ncount = 0\nfor ch in message:\n    count = count + 1\nprint(count)","b":14,"a":379.995,"go":380.495,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,26,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,69,70,71,72,73,74,75,76,77,78,79,80],"cps":9,"c":"vvvvvvv   qqqqqq vvvvv   d kkk vv ss vvvvvvv      vvvvv   vvvvv   d fffff vvvvv "}],"small":1},"step2":{"file":"counting.py, version 3","base":"message = \"MEET AT NOON\"\nALPHABET = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n\ncounts = [0] * 26\nfor ch in message:\n    slot = ALPHABET.find(ch)\n    counts[slot] = counts[slot] + 1\n\nfor slot in range(26):\n    if counts[slot] > 0:\n        print(f\"{ALPHABET[slot]}: {counts[slot]}\")","cls":"vvvvvvv   qqqqqqqqqqqqqq nnnnnnnn   qqqqqqqqqqqqqqqqqqqqqqqqqqqq  vvvvvv    d    dd kkk vv ss vvvvvvv      vvvv   nnnnnnnn ffff vv      vvvvvv vvvv    vvvvvv vvvv    d  kkk vvvv ss ccccc dd       kk vvvvvv vvvv    d          fffff sqsnnnnnnnn vvvv sqqsvvvvvv vvvv sq ","edits":[]},"try2":{"file":"try_it.py","base":"","cls":"","edits":[{"s":0,"d":0,"t":"ALPHABET = \"ABCD\"\nprint(ALPHABET.find(\"B\"))\nprint(ALPHABET.find(\" \"))","b":18,"a":462.843,"go":463.343,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69],"cps":9,"c":"nnnnnnnn   qqqqqq fffff nnnnnnnn ffff qqq   fffff nnnnnnnn ffff qqq  "},{"s":69,"d":0,"t":"\ncounts = [0] * 4\ncounts[-1] = counts[-1] + 1\nprint(counts)","b":20,"a":507.696,"go":508.196,"n":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,47,48,49,50,51,52,53,54,55,56,57,58,59],"cps":9,"c":" vvvvvv    d    d vvvvvv  d    vvvvvv  d    d fffff vvvvvv "}],"small":1},"try3":{"file":"try_it.py","base":"","cls":"","edits":[{"s":0,"d":0,"t":"counts = {}\ncounts[\"M\"] = 1\ncounts[\"E\"] = 1\ncounts[\"E\"] = 2\nprint(counts)","b":24,"a":573.066,"go":573.566,"n":[1,2,3,4,5,6,7,8,9,10,11,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,61,62,63,64,65,66,67,68,69,70,71,72,73],"cps":9,"c":"vvvvvv      vvvvvv qqq    d vvvvvv qqq    d vvvvvv qqq    d fffff vvvvvv "}],"small":1},"step4":{"file":"counting.py, version 5","base":"message = \"MEET AT NOON\"\n\ncounts = {}\nfor ch in message:\n    if ch in counts:\n        counts[ch] = counts[ch] + 1\n    else:\n        counts[ch] = 1\n\nfor ch in counts:\n    print(f\"{ch}: {counts[ch]}\")","cls":"vvvvvvv   qqqqqqqqqqqqqq  vvvvvv      kkk vv ss vvvvvvv      kk vv ss vvvvvv          vvvvvv vv    vvvvvv vv    d     kkkk          vvvvvv vv    d  kkk vv ss vvvvvv      fffff sqsvvsqqsvvvvvv vv sq ","edits":[]},"try4":{"file":"try_it.py","base":"","cls":"","edits":[{"s":0,"d":0,"t":"counts = {\"M\": 1}\nprint(\"M\" in counts)\nprint(\"E\" in counts)","b":28,"a":651.378,"go":651.878,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59],"cps":9,"c":"vvvvvv    qqq  d  fffff qqq ss vvvvvv  fffff qqq ss vvvvvv "},{"s":59,"d":0,"t":"\nprint(counts[\"E\"])","b":30,"a":694.559,"go":695.059,"n":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19],"cps":9,"c":" fffff vvvvvv qqq  "}],"small":1},"try5":{"file":"try_it.py","base":"","cls":"","edits":[{"s":0,"d":0,"t":"counts = {\"M\": 1}\nfor ch in \"ME\":\n    counts[ch] = counts.get(ch, 0) + 1\nprint(counts)","b":34,"a":754.282,"go":754.782,"n":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,74,75,76,77,78,79,80,81,82,83,84,85,86],"cps":9,"c":"vvvvvv    qqq  d  kkk vv ss qqqq      vvvvvv vv    vvvvvv fff vv  d    d fffff vvvvvv "}],"small":1}},"runs":{"s0":{"kind":"term","lines":[["E: 2",""]],"frames":[{"n":0,"v":{}},{"n":0,"v":{"e_count":"0"}},{"n":0,"v":{"ch":"'M'","e_count":"0"}},{"n":0,"v":{"ch":"'E'","e_count":"0"}},{"n":0,"v":{"ch":"'E'","e_count":"1"}},{"n":0,"v":{"ch":"'E'","e_count":"2"}},{"n":0,"v":{"ch":"'T'","e_count":"2"}},{"n":0,"v":{"ch":"' '","e_count":"2"}},{"n":0,"v":{"ch":"'A'","e_count":"2"}},{"n":0,"v":{"ch":"'T'","e_count":"2"}},{"n":0,"v":{"ch":"' '","e_count":"2"}},{"n":0,"v":{"ch":"'N'","e_count":"2"}},{"n":0,"v":{"ch":"'O'","e_count":"2"}},{"n":0,"v":{"ch":"'N'","e_count":"2"}},{"n":1,"v":{"ch":"'N'","e_count":"2"}}]},"s1":{"kind":"term","lines":[["E: 2",""],["T: 2",""],["O: 2",""]],"frames":[{"n":0,"v":{}},{"n":0,"v":{"e_count":"0"}},{"n":0,"v":{"e_count":"0","t_count":"0"}},{"n":0,"v":{"e_count":"0","t_count":"0","o_count":"0"}},{"n":0,"v":{"ch":"'M'","e_count":"0","t_count":"0","o_count":"0"}},{"n":0,"v":{"ch":"'E'","e_count":"0","t_count":"0","o_count":"0"}},{"n":0,"v":{"ch":"'E'","e_count":"1","t_count":"0","o_count":"0"}},{"n":0,"v":{"ch":"'E'","e_count":"2","t_count":"0","o_count":"0"}},{"n":0,"v":{"ch":"'T'","e_count":"2","t_count":"0","o_count":"0"}},{"n":0,"v":{"ch":"'T'","e_count":"2","t_count":"1","o_count":"0"}},{"n":0,"v":{"ch":"' '","e_count":"2","t_count":"1","o_count":"0"}},{"n":0,"v":{"ch":"'A'","e_count":"2","t_count":"1","o_count":"0"}},{"n":0,"v":{"ch":"'T'","e_count":"2","t_count":"1","o_count":"0"}},{"n":0,"v":{"ch":"'T'","e_count":"2","t_count":"2","o_count":"0"}},{"n":0,"v":{"ch":"' '","e_count":"2","t_count":"2","o_count":"0"}},{"n":0,"v":{"ch":"'N'","e_count":"2","t_count":"2","o_count":"0"}},{"n":0,"v":{"ch":"'O'","e_count":"2","t_count":"2","o_count":"0"}},{"n":0,"v":{"ch":"'O'","e_count":"2","t_count":"2","o_count":"1"}},{"n":0,"v":{"ch":"'O'","e_count":"2","t_count":"2","o_count":"2"}},{"n":0,"v":{"ch":"'N'","e_count":"2","t_count":"2","o_count":"2"}},{"n":1,"v":{"ch":"'N'","e_count":"2","t_count":"2","o_count":"2"}},{"n":2,"v":{"ch":"'N'","e_count":"2","t_count":"2","o_count":"2"}},{"n":3,"v":{"ch":"'N'","e_count":"2","t_count":"2","o_count":"2"}}]},"s2":{"kind":"term","lines":[["A: 1",""],["E: 2",""],["M: 1",""],["N: 2",""],["O: 2",""],["T: 2",""],["Z: 2",""]],"frames":[{"n":0,"v":{}},{"n":0,"v":{"counts":"[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'M'","counts":"[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'M'","slot":"12","counts":"[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'M'","slot":"12","counts":"[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'E'","slot":"12","counts":"[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'E'","slot":"4","counts":"[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'E'","slot":"4","counts":"[0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'E'","slot":"4","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'T'","slot":"4","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'T'","slot":"19","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"'T'","slot":"19","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"' '","slot":"19","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"' '","slot":"-1","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]"}},{"n":0,"v":{"ch":"' '","slot":"-1","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"'A'","slot":"-1","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"'A'","slot":"0","counts":"[0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"'A'","slot":"0","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"'T'","slot":"0","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"'T'","slot":"19","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"'T'","slot":"19","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"' '","slot":"19","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"' '","slot":"-1","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1]"}},{"n":0,"v":{"ch":"' '","slot":"-1","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'N'","slot":"-1","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'N'","slot":"13","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'N'","slot":"13","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'O'","slot":"13","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'O'","slot":"14","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'O'","slot":"14","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'O'","slot":"14","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'N'","slot":"14","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'N'","slot":"13","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'N'","slot":"13","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":0,"v":{"ch":"'N'","slot":"0","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":1,"v":{"ch":"'N'","slot":"0","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":1,"v":{"ch":"'N'","slot":"1","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":1,"v":{"ch":"'N'","slot":"2","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":1,"v":{"ch":"'N'","slot":"3","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":1,"v":{"ch":"'N'","slot":"4","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"4","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"5","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"6","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"7","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"8","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"9","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"10","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"11","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":2,"v":{"ch":"'N'","slot":"12","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":3,"v":{"ch":"'N'","slot":"12","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":3,"v":{"ch":"'N'","slot":"13","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":4,"v":{"ch":"'N'","slot":"13","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":4,"v":{"ch":"'N'","slot":"14","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":5,"v":{"ch":"'N'","slot":"14","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":5,"v":{"ch":"'N'","slot":"15","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":5,"v":{"ch":"'N'","slot":"16","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":5,"v":{"ch":"'N'","slot":"17","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":5,"v":{"ch":"'N'","slot":"18","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":5,"v":{"ch":"'N'","slot":"19","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":6,"v":{"ch":"'N'","slot":"19","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":6,"v":{"ch":"'N'","slot":"20","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":6,"v":{"ch":"'N'","slot":"21","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":6,"v":{"ch":"'N'","slot":"22","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":6,"v":{"ch":"'N'","slot":"23","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":6,"v":{"ch":"'N'","slot":"24","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":6,"v":{"ch":"'N'","slot":"25","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}},{"n":7,"v":{"ch":"'N'","slot":"25","counts":"[1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2]"}}]},"s3":{"kind":"term","lines":[["  File \"counting.py\", line 5","!"],["    counts[ch] = counts[ch] + 1","!"],["KeyError: 'M'","!"]],"frames":[{"n":0,"v":{}},{"n":0,"v":{"counts":"{}"}},{"n":0,"v":{"ch":"'M'","counts":"{}"}},{"n":3,"v":{"ch":"'M'","counts":"{}"},"err":1}]},"s4":{"kind":"term","lines":[["M: 1",""],["E: 2",""],["T: 2",""],[" : 2",""],["A: 1",""],["N: 2",""],["O: 2",""]],"frames":[{"n":0,"v":{}},{"n":0,"v":{"counts":"{}"}},{"n":0,"v":{"ch":"'M'","counts":"{}"}},{"n":0,"v":{"ch":"'M'","counts":"{'M': 1}"}},{"n":0,"v":{"ch":"'E'","counts":"{'M': 1}"}},{"n":0,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 1}"}},{"n":0,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 2}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1}"}},{"n":0,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1}"}},{"n":0,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1}"}},{"n":0,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1}"}},{"n":0,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1, 'O': 1}"}},{"n":0,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1, 'O': 2}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1, 'O': 2}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":0,"v":{"ch":"'M'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":1,"v":{"ch":"'M'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":1,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":2,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":2,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":3,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":3,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":4,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":4,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":5,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":5,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":6,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":6,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":7,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}}]},"s5":{"kind":"term","lines":[["M: 1",""],["E: 2",""],["T: 2",""],[" : 2",""],["A: 1",""],["N: 2",""],["O: 2",""]],"frames":[{"n":0,"v":{}},{"n":0,"v":{"counts":"{}"}},{"n":0,"v":{"ch":"'M'","counts":"{}"}},{"n":0,"v":{"ch":"'M'","counts":"{'M': 1}"}},{"n":0,"v":{"ch":"'E'","counts":"{'M': 1}"}},{"n":0,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 1}"}},{"n":0,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 2}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1}"}},{"n":0,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1}"}},{"n":0,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 1, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 1, 'A': 1}"}},{"n":0,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1}"}},{"n":0,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1}"}},{"n":0,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1, 'O': 1}"}},{"n":0,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1, 'O': 2}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 1, 'O': 2}"}},{"n":0,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":0,"v":{"ch":"'M'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":1,"v":{"ch":"'M'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":1,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":2,"v":{"ch":"'E'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":2,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":3,"v":{"ch":"'T'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":3,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":4,"v":{"ch":"' '","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":4,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":5,"v":{"ch":"'A'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":5,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":6,"v":{"ch":"'N'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":6,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}},{"n":7,"v":{"ch":"'O'","counts":"{'M': 1, 'E': 2, 'T': 2, ' ': 2, 'A': 1, 'N': 2, 'O': 2}"}}]}},"end":822.33};
+const story=window.story={D,END:D.end};
+const $=id=>document.getElementById(id),S=D.segs,END=D.end,LAST=D.names.length;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const code=s=>esc(s).replace(/`([^`]*)`/g,(m,c)=>`<code>${c.replace(/\x02/g,' ')}</code>`);
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const last=(a,f)=>{let r=-1;for(let i=0;i<a.length;i++)if(f(a[i]))r=i;return r};
+const at=t=>Math.max(0,last(S,s=>t>=s.a));
+const asking=t=>D.quiz.findIndex(q=>t>=q.a&&t<q.e);
+const lineAt=(s,i)=>s.slice(0,i).split('\n').length-1;
+
+/* ---- the editor: each file, before each edit ---- */
+for(const k in D.docs){
+  const d=D.docs[k];let doc=d.base,cls=d.cls;
+  for(const e of d.edits){
+    e.doc=doc;e.cls=cls;
+    doc=doc.slice(0,e.s)+e.t+doc.slice(e.s+e.d);cls=cls.slice(0,e.s)+e.c+cls.slice(e.s+e.d);
+  }
+  d.full=doc;d.moves=[{t:-9,l:d.edits[0]&&d.base?lineAt(d.base,d.edits[0].s):0}];
+  S.forEach((s,i)=>{
+    if(s.doc!==k)return;
+    if(s.show!=null)d.moves.push({t:s.a,l:s.show});
+    for(const e of d.edits)if(e.b===i)d.moves.push({t:e.a,l:lineAt(e.doc,e.s),e});
+  });
+}
+function editor(t,d=D.docs[S[at(t)].doc]){
+  const E=d.edits,i=last(E,e=>t>=e.a);
+  if(i<0)return{doc:d.base,cls:d.cls,key:'base',caret:-1,line:0};
+  const e=E[i],sel=t<e.go&&e.d;
+  const k=Math.max(0,Math.min(e.n.length,Math.floor((t-e.go)*e.cps)));
+  const n=k?e.n[k-1]:0,cut=sel||t<e.go?0:e.d;
+  const mid=t<e.go?'':e.t.slice(0,n);
+  const doc=e.doc.slice(0,e.s)+mid+e.doc.slice(e.s+cut);
+  const cls=e.cls.slice(0,e.s)+e.c.slice(0,mid.length)+e.cls.slice(e.s+cut);
+  const spans=[];                               // typed during this sentence, carried through later edits
+  for(let j=0;j<=i;j++){
+    const x=E[j];if(x.b!==e.b)continue;
+    const len=j===i?mid.length:x.t.length,gone=j===i?cut:x.d;
+    for(const s of spans)if(s[0]>=x.s+gone){s[0]+=len-gone;s[1]+=len-gone}
+    if(len)spans.push([x.s,x.s+len]);
+  }
+  const typing=t<e.go+e.n.length/e.cps+.1;
+  return{doc,cls,spans,key:i+':'+n+':'+cut+(sel?'s':''),caret:e.s+mid.length,sel:sel?[e.s,e.s+e.d]:null,line:lineAt(doc,e.s+mid.length),typing,e};
+}
+story.editor=t=>editor(t,D.docs.story);
+const goal=(m,t,d)=>m.e&&t>=m.e.go?editor(Math.min(t,m.e.go+m.e.n.length/m.e.cps),d).line:m.l;
+function scrollLine(t,d){
+  const i=last(d.moves,m=>t>=m.t),m=d.moves[i];
+  if(!i)return m.l;
+  const from=goal(d.moves[i-1],m.t-.001,d);
+  return from+(goal(m,t,d)-from)*ease((t-m.t)/.5);
+}
+// the lesson's own frame at time t: one line of the small program has just run
+const frame=(s,t)=>s.frames[Math.max(0,Math.min(s.frames.length-1,Math.floor((t-s.fa)/s.look)))];
+
+const lines=$('lines'),view=$('view');let drawn='',metrics;
+function measure(){
+  lines.innerHTML='<div class="ln"><u>1</u><span id="ch">0000000000</span></div>';
+  metrics={h:lines.firstChild.getBoundingClientRect().height,w:$('ch').getBoundingClientRect().width/10,left:$('ch').offsetLeft};drawn='';
+}
+let smallOn=null;
+function drawCode(t){
+  const b=S[at(t)],d=D.docs[b.doc],s=editor(t,d),small=!!d.small;
+  if(small!==smallOn){smallOn=small;$('app').classList.toggle('try',small);measure()}
+  const rows=b.rows||(b.quiet?[frame(b,t).line]:null);
+  const on=!rows&&s.caret>=0&&(s.typing||Math.floor(t*2)%2===0)&&!b.tour,fresh=rows?[]:s.spans||[];
+  const key=[b.doc,s.key,on,!!b.tour,rows].join();
+  if(key!==drawn){
+    drawn=key;$('fname').textContent=d.file;let o=0,html='';
+    s.doc.split('\n').forEach((L,i)=>{
+      const a=o,z=o+L.length;o=z+1;
+      const isNew=rows?rows.includes(i):!small&&!b.tour&&fresh.some(([p,q])=>Math.min(q,z)>Math.max(p,a));
+      let h='',j=0;const ind=L.match(/^ */)[0].length;
+      if(!s.sel||s.sel[0]>z||s.sel[1]<a)for(;j+4<=ind&&!(s.caret>a+j&&s.caret<a+j+4);j+=4){if(on&&s.caret===a+j)h+='<em></em>';h+='<span class="g">    </span>'}
+      while(j<L.length){
+        let k=j;const cl=s.cls[a+j],sl=s.sel&&a+j>=s.sel[0]&&a+j<s.sel[1];
+        if(on&&s.caret===a+j)h+='<em></em>';
+        do k++;while(k<L.length&&s.cls[a+k]===cl&&!(on&&s.caret===a+k)&&(!s.sel||(a+k>=s.sel[0]&&a+k<s.sel[1])===sl));
+        h+=`<span class="${cl}${sl?' sel':''}">${esc(L.slice(j,k))}</span>`;j=k;
+      }
+      if(on&&s.caret===z)h+='<em></em>';
+      html+=`<div class="ln${isNew?' new':''}"><u>${i+1}</u>${h}</div>`;
+    });
+    lines.innerHTML=html;
+  }
+  const H=view.clientHeight,W=view.clientWidth,n=s.doc.split('\n').length,h=metrics.h;
+  let y,x=0;
+  if(b.tour)y=(n*h-H+h*.5)*ease((t-b.a-.6)/(b.e-b.a-2.4));
+  else if(b.rows){                              // lines too far apart to show together: slide to the last one
+    const p=rows[0],q=rows[rows.length-1],far=(q-p+2)*h>H;
+    y=((far?p+(q-p)*ease((t-b.w[Math.floor(b.w.length*.7)])/.6):(p+q)/2)+.5)*h-H/2;
+  }
+  else if(b.quiet)y=(frame(b,t).line+.5)*h-H*.55;
+  else y=(small?s.line+.5:scrollLine(t,d)+.5)*h-H*(small?.7:.5);
+  y=Math.max(0,Math.min(n*h-H+h*(small?.12:.5),y));
+  if(on||s.typing){
+    const col=s.caret-(s.doc.lastIndexOf('\n',s.caret-1)+1);
+    x=Math.max(0,metrics.left+(col+3)*metrics.w-W);
+    if(!s.typing)x*=1-ease(t-s.e.go);
+  }
+  lines.style.transform=`translate(${-x}px,${-y}px)`;
+  return s.typing&&!rows&&asking(t)<0&&t>0;
+}
+
+/* ---- the stage ---- */
+const cv=$('cv'),cx=cv.getContext('2d'),VW=760,VH=464;
+const INK='#17181B',SOFT='#4A4D53',GOLD='#F2D89B',TEAL='#0E4D52',PINE='#1D5B39',BRICK='#9C2B22',OCHRE='#D99B12';
+function text(s,x,y,size=18,{c=INK,a='center',m=0,b=700}={}){
+  cx.fillStyle=c;cx.textAlign=a;cx.textBaseline='middle';cx.letterSpacing=m?'0.1px':'0px';cx.font=`${b} ${size}px ${m?'"JetBrains Mono",monospace':'"DM Sans",sans-serif'}`;cx.fillText(s,x,y);
+}
+function box(x,y,w,h,fill,line=TEAL,lw=2.5,dash=[]){
+  cx.beginPath();cx.roundRect(x,y,w,h,5);if(fill){cx.fillStyle=fill;cx.fill()}
+  if(line){cx.strokeStyle=line;cx.lineWidth=lw;cx.setLineDash(dash);cx.stroke();cx.setLineDash([])}
+}
+function shape(o){
+  cx.fillStyle=cx.strokeStyle=o[1];
+  if(o[0]==='r'){                               // whole device pixels, so squares side by side show no seam
+    const m=cx.getTransform(),X=v=>(Math.round(m.a*v+m.e)-m.e)/m.a,Y=v=>(Math.round(m.d*v+m.f)-m.f)/m.d;
+    cx.fillRect(X(o[2]),Y(o[3]),X(o[2]+o[4])-X(o[2]),Y(o[3]+o[5])-Y(o[3]));
+  }
+  if(o[0]==='c'){cx.beginPath();cx.arc(o[2],o[3],o[4],0,7);cx.fill()}
+  if(o[0]==='l'){cx.lineWidth=o[6];cx.beginPath();cx.moveTo(o[2],o[3]);cx.lineTo(o[4],o[5]);cx.stroke()}
+  if(o[0]==='p'){cx.beginPath();for(const p of o.slice(2))cx.lineTo(p[0],p[1]);cx.fill()}
+}
+// the recorded frame on show at time t
+function sim(t){
+  const now=at(t),i=S[now].n?now:last(S,s=>s.run&&!s.n&&t>=s.ra);
+  if(i<0||!S[i].run)return null;
+  const s=S[i],R=D.runs[s.run],k=Math.min(R.frames.length-1,s.f+Math.max(0,Math.floor((Math.min(t,s.e)-s.ra)*s.rate+1e-6)));
+  return{s,R,k,fr:R.frames[k],idle:i!==now,done:k===R.frames.length-1};
+}
+const PADS={U:[1,0,0],L:[0,1,3],D:[1,1,2],R:[2,1,1]};
+function pygameStage(m){
+  const {R,s,k,fr,idle}=m,room=R.keys?600:728,q=Math.min(room/R.w,400/R.h),w=R.w*q,ox=16,title=R.kind==='vpython'?'VPython scene':'pygame window';
+  cx.fillStyle='#0A3A3E';cx.fillRect(ox+6,14,w,440);
+  cx.fillStyle='#EDE7D9';cx.fillRect(ox,8,w,38);
+  text(title,ox+14,28,16,{a:'left'});
+  text(idle?'stopped':m.done?(R.all?'drawn':'paused'):'running',ox+w-14,28,16,{a:'right',b:500});
+  cx.fillStyle=R.bg;cx.fillRect(ox,46,w,400);
+  cx.save();cx.translate(ox,46);cx.scale(q,q);
+  cx.save();cx.beginPath();cx.rect(0,0,R.w,R.h);cx.clip();
+  const ops=R.all?R.all.slice(0,fr.n):fr.d;for(const o of ops)shape(o);
+  cx.restore();
+  cx.lineWidth=2/q;cx.strokeStyle='#EDE7D9';cx.strokeRect(0,0,R.w,R.h);
+  let gone=null;                                // a shape past the right edge, which the window cannot show
+  for(const o of ops)if(o[0]==='c'&&o[2]>R.w+o[4]*.6){cx.setLineDash([5,4]);cx.lineWidth=2.5;cx.strokeStyle=GOLD;cx.beginPath();cx.arc(Math.min(o[2],R.w+100),o[3],o[4],0,7);cx.stroke();cx.setLineDash([]);gone=o}
+  if(gone&&!R.keys&&w<700)text('out of sight',R.w+66,Math.min(R.h-20,gone[3]+44),16,{c:GOLD});
+  cx.restore();
+  if(R.keys){
+    let hit=null;if(!idle)for(let j=Math.max(s.f,k-4);j<=k;j++)if(R.frames[j].k)hit=R.frames[j].k;
+    for(const n in PADS){
+      const [a,b,turn]=PADS[n],x=632+a*41,y=364+b*41,on=n===hit;
+      box(x,y,36,36,on?GOLD:'#0A3A3E',on?'#FFFDF7':'#5d8a8d',2);
+      cx.save();cx.translate(x+18,y+18);cx.rotate(turn*Math.PI/2);cx.fillStyle=on?INK:'#FFFDF7';cx.beginPath();cx.moveTo(0,-8);cx.lineTo(8,6);cx.lineTo(-8,6);cx.fill();cx.restore();
+    }
+  }
+}
+function panel(title,note){
+  cx.fillStyle='#0A3A3E';cx.fillRect(22,14,728,440);
+  cx.fillStyle='#EDE7D9';cx.fillRect(16,8,728,38);
+  text(title,30,28,16,{a:'left'});text(note,730,28,16,{a:'right',b:500});
+  cx.fillStyle='#F4F0E6';cx.fillRect(16,46,728,400);
+}
+function termStage(m){
+  const {R,k,fr,idle}=m,n=fr.n;
+  const shown=R.lines.slice(0,n).filter(Boolean),ask=n&&R.lines[n-1]===null;
+  if(ask)shown.push([R.lines[n][0],'']);
+  panel('terminal',fr.wait&&!idle?'waiting for you to type':fr.err?'stopped with an error':idle||m.done?'finished':'running');
+  const width=Math.max(20,...R.lines.filter(Boolean).map(l=>(l[0]+(l[1]==='!'?'':l[1])).length)),size=Math.max(15,Math.min(25,690/(width*.602))),step=Math.min(size*1.5,38),fit=Math.floor(384/step);
+  if(!shown.length)text('Nothing is printed yet.',380,240,20,{c:SOFT});
+  shown.slice(-fit).forEach(([l,a],i)=>{
+    const y=46+12+step*(i+.5),bad=a==='!';
+    text(l,34,y,size,{a:'left',m:1,c:bad?BRICK:INK,b:bad?700:500});
+    if(a&&!bad){const x=34+cx.measureText(l).width;text(a,x,y,size,{a:'left',m:1,c:'#0000FF'});cx.fillStyle='#0000FF';cx.fillRect(x,y+size*.62,cx.measureText(a).width,3)}
+  });
+}
+/* the lessons: every variable as a box, a row of slots, a grid, or pairs */
+const word=v=>v===null?'None':v===true?'True':v===false?'False':typeof v==='string'?`"${v}"`:Array.isArray(v)?`[${v.map(word).join(', ')}]`:typeof v==='object'?(v['@']||'{'+v['{}'].map(([a,b])=>`"${a}": ${word(b)}`).join(', ')+'}'):String(v);
+const CH=.602;
+function piece(name,v,hl,chg){                  // returns its size and how to draw it
+  const f=22,tw=s=>s.length*f*CH;
+  const label=(x,y,h)=>text(name,x,y+h/2,20,{a:'left',m:1});
+  const lw=name.length*20*CH+14;
+  const isList=Array.isArray(v),slots=isList||(typeof v==='string'&&hl!=null);
+  if(isList&&v.length>1&&v.every(r=>Array.isArray(r)&&r.length===v[0].length&&r.length>1&&r.every(c=>typeof c==='number'&&String(c).length<3))){
+    const C=46;
+    return{w:lw+30+v[0].length*C,h:24+v.length*C,go(x,y){
+      label(x,y+24,v.length*C);
+      v[0].forEach((_,j)=>text(j,x+lw+30+j*C+C/2,y+12,16,{m:1,c:SOFT}));
+      v.forEach((r,i)=>{text(i,x+lw+16,y+24+i*C+C/2,16,{m:1,c:SOFT});r.forEach((c,j)=>{const lit=Array.isArray(hl)&&hl[0]===i&&hl[1]===j;box(x+lw+30+j*C,y+24+i*C,C-4,C-4,lit?GOLD:'#fff',lit?OCHRE:TEAL,lit?5:2);text(c,x+lw+30+j*C+C/2-2,y+24+i*C+C/2-2,22,{m:1})})})}};
+  }
+  if(slots){
+    const a=[...v],sq=typeof v==='string',ws=a.map(e=>Math.max(sq?34:46,tw(sq?e:word(e))+(sq?14:18)));
+    const pos=typeof hl==='number'?(hl<0?a.length+hl:hl):Array.isArray(hl)?hl[0]:-1;
+    return{w:lw+ws.reduce((p,q)=>p+q+4,0)+(a.length?0:90),h:74,go(x,y){
+      label(x,y,46);let p=x+lw;
+      if(!a.length)box(p,y,86,46,'#fff',SOFT,2.5,[7,5]),text('empty',p+43,y+23,18,{c:SOFT});
+      a.forEach((e,i)=>{const lit=i===pos;box(p,y,ws[i],46,lit?GOLD:'#fff',lit?OCHRE:TEAL,lit?5:2.5);text(sq?e:word(e),p+ws[i]/2,y+24,f,{m:1});text(i,p+ws[i]/2,y+62,16,{m:1,c:SOFT});p+=ws[i]+4})}};
+  }
+  if(v&&typeof v==='object'){
+    const e=v['{}'],obj=v['@'],ws=e.map(([k,x])=>Math.max(tw(obj?k:`"${k}"`),tw(word(x)))+20);
+    return{w:lw+(obj?tw(obj)+16:0)+ws.reduce((p,q)=>p+q+6,0)+(e.length?0:90),h:78,go(x,y){
+      label(x,y,72);let p=x+lw;
+      if(obj){text(obj,p,y+36,f,{a:'left',m:1,c:'#135C70'});p+=tw(obj)+16}
+      if(!e.length)box(p,y+12,86,46,'#fff',SOFT,2.5,[7,5]),text('empty',p+43,y+35,18,{c:SOFT});
+      e.forEach(([k,val],i)=>{const lit=hl===k;box(p,y,ws[i],72,lit?GOLD:'#fff',lit?OCHRE:TEAL,lit?5:2.5);text(obj?k:`"${k}"`,p+ws[i]/2,y+20,20,{m:1,c:obj?'#001080':'#A31515'});cx.fillStyle='#C9C2B0';cx.fillRect(p+8,y+36,ws[i]-16,2);text(word(val),p+ws[i]/2,y+55,f,{m:1});p+=ws[i]+6})}};
+  }
+  const s=word(v),w=Math.max(60,tw(s)+28);
+  return{small:1,w:lw+w,h:52,go(x,y){label(x,y,46);box(x+lw,y,w,46,chg?GOLD:'#fff',chg?OCHRE:TEAL,chg?5:2.5);text(s,x+lw+w/2,y+24,f,{m:1})}};
+}
+function layout(items){                         // small boxes share a row; the rest get their own
+  const rows=[];let cur=null;
+  for(const p of items){if(p.small&&cur&&cur.w+p.w+26<=700){cur.a.push(p);cur.w+=p.w+26}else{const r={a:[p],w:p.w,h:p.h};rows.push(r);cur=p.small?r:null}}
+  return rows;
+}
+function varsPic(f,y0){
+  const st=f.st,deep=st.length>3||(st.length>2&&st.some((s,i)=>i&&s.f===st[st.length-1].f&&i<st.length-1)),blocks=[];
+  if(deep){
+    st.forEach((s,i)=>blocks.push({head:s.f||'main program',line:Object.entries(s.v).map(([k,v])=>`${k} = ${word(v)}`).join('   '),now:i===st.length-1,in:i}));
+    const h=Math.min(54,(392-y0)/blocks.length);
+    blocks.forEach((b,i)=>{const y=y0+4+i*h,x=20+Math.min(b.in,8)*16;box(x,y,700-x,h-6,b.now?GOLD:'#fff',b.now?OCHRE:TEAL,b.now?4:2.5);const z=Math.min(20,h*.44);text(b.head,x+14,y+h/2-3,z,{a:'left',m:1});const w=cx.measureText(b.head).width;text(b.line,x+30+w,y+h/2-3,z,{a:'left',m:1,b:500})});
+    return;
+  }
+  const secs=st.map((s,i)=>({f:s.f,rows:layout(Object.entries(s.v).map(([k,v])=>piece(k,v,f.hl&&(i===st.length-1||!(k in st[st.length-1].v))?f.hl[k]:null,i===st.length-1&&(f.chg||[]).includes(k))))})).filter(s=>s.rows.length||s.f);
+  if(!secs.length){text(f.line<0?'Nothing has run yet.':'This line stores nothing.',364,y0+(400-y0)/2-10,20,{c:SOFT});return}
+  const gap=16,hh=secs.map(s=>(s.f?34:0)+s.rows.reduce((p,r)=>p+r.h+gap,0)),H=hh.reduce((p,q)=>p+q,0),W=Math.max(...secs.flatMap(s=>s.rows.map(r=>r.w)),1);
+  const room=(f.cap?336:392)-y0,q=Math.min(1.35,700/(W+10),room/H);
+  cx.save();cx.translate(20,y0+Math.max(4,(room-H*q)*.4));cx.scale(q,q);let y=0;
+  for(const s of secs){
+    if(s.f){text('inside '+s.f,0,y+13,18,{a:'left',c:SOFT});y+=34}
+    for(const r of s.rows){let x=0;for(const p of r.a){p.go(x,y);x+=p.w+26}y+=r.h+gap}
+  }
+  cx.restore();
+}
+function lessonStage(s,t){
+  const f=frame(s,t);
+  panel('what Python is doing',!s.quiet?'':f.err?`line ${f.line+1} stopped the program`:`line ${f.line+1} just ran`);
+  cx.save();cx.translate(16,46);let y=0;
+  if(f.truth){
+    const [a,av,op,b,bv,r]=f.truth,z=Math.min(20,250/(Math.max(a.length,b.length)*CH));
+    const card=(x,w,s,v,on)=>{box(x,22,w,96,on&&v?'#E8F1E9':'#fff',on&&v?PINE:SOFT,3,on&&!v?[7,5]:[]);text(s,x+w/2,50,z,{m:1});if(on)text(v?'True':'False',x+w/2,90,26,{c:v?PINE:BRICK})};
+    card(20,290,a,av,1);text(op,364,70,30,{m:1,c:'#0000FF'});card(418,290,b,bv,f.show>1);
+    if(f.show>2)text('The whole line is '+(r?'True':'False'),364,152,26,{c:r?PINE:BRICK});
+    y=180;
+  }
+  varsPic(f,y);
+  if(f.cap){const v=/   (True|False)$/.exec(f.cap),c=v?f.cap.slice(0,v.index):f.cap,z=Math.min(26,520/(c.length*CH));
+    box(20,344,688,46,v?(v[1]==='True'?'#E8F1E9':'#fff'):'#fff',v&&v[1]==='True'?PINE:SOFT,3,v&&v[1]==='True'?[]:[7,5]);
+    text(c,36,368,z,{a:'left',m:!!v});if(v)text(v[1],692,368,26,{a:'right',c:v[1]==='True'?PINE:BRICK})}
+  cx.restore();
+  return 'f'+s.frames.indexOf(f);
+}
+function drawStage(t){
+  const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const q=Math.min(w/VW,h/VH),s=S[at(t)];
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,w,h);cx.setTransform(q,0,0,q,(w-VW*q)/2,(h-VH*q)/2);
+  if(s.frames)return[lessonStage(s,t)];
+  const m=sim(t);
+  if(!m){panel(D.kind==='term'?'terminal':D.kind==='vpython'?'VPython scene':'pygame window','not running yet');return['none']}
+  (m.R.kind==='term'?termStage:pygameStage)(m);
+  return[m.s.run+m.k+m.idle,m];
+}
+
+/* ---- words, values, questions ---- */
+let segOn='',listed='';
+function drawWords(t){
+  const i=at(t),s=S[i],wait=s.quiet&&t<s.w[0]-.2;   // after a question the lines run first, then the sentence
+  if(i+':'+wait!==segOn){
+    segOn=i+':'+wait;$('words').innerHTML=(wait?'Now it runs, one line at a time.':s.say).split(' ').map(w=>`<span>${code(w)}</span>`).join(' ');
+    $('name').textContent=s.n&&i<S.length-1?`Mini lesson ${s.n} of ${LAST}: ${D.names[s.n-1]}`:D.title;
+    $('jump').value=s.n;
+  }
+  let n=0;[...$('words').children].forEach((e,j)=>{const on=wait||t>=s.w[j];n+=on;e.classList.toggle('on',on)});
+  return segOn+':'+n;
+}
+function drawList(t,m){
+  const s=S[at(t)];let h='';
+  if(s.frames)h='<div><b>Output</b></div>'+(frame(s,t).out||[]).slice(-6).map(l=>`<div>${esc(l)}</div>`).join('');
+  else if(m){
+    const v=Object.entries(m.fr.v);if(v.length)h='<div class="vs">'+v.map(([k,v])=>`<span><b>${esc(k)}</b> = ${esc(v)}</span>`).join('')+'</div>';
+    if(m.R.kind!=='term'&&m.fr.p.length)h+=`<div class="${h?'out':''}"><b>Output</b></div>`+m.fr.p.map(l=>`<div>${esc(l)}</div>`).join('');
+  }
+  if(h!==listed){listed=h;$('list').innerHTML=h}
+  $('list').style.visibility=h?'':'hidden';
+}
+let picks=new Set,quizOn=-1,quizKey='',filming=false;
+function drawQuiz(t){
+  const i=asking(t),q=D.quiz[i];
+  $('quiz').hidden=!q;
+  if(i!==quizOn){quizOn=i;picks=new Set}
+  if(!q){quizKey='';return}
+  const told=t>=q.r,left=filming&&!told?Math.ceil(q.r-t):0,key=[i,told,left,...picks].join();
+  if(key===quizKey)return;
+  const home=$(q.top?'top':'code');if($('quiz').parentNode!==home)home.append($('quiz'));
+  quizKey=key;$('ask').innerHTML=code(q.ask);
+  $('opts').innerHTML=q.say.map(([c,ok,why],j)=>{
+    const open=told||picks.has(j);
+    return `<button data-j="${j}" class="${open?(ok?'yes':'no'):''}"><i><b>${'ABCD'[j]}</b>${esc(c)}</i>${open?`<span>${ok?'<strong>Yes.</strong> ':'<strong>No.</strong> '}${code(why)}</span>`:''}</button>`}).join('');
+  $('note').innerHTML=q.note?code(q.note):'';
+  $('count').textContent=left?`Answer in ${left}`:'';
+  $('more').textContent=told?(q.top?'Run the code':'Type the code'):'Show the answer';
+}
+$('opts').onclick=e=>{
+  const b=e.target.closest('button'),q=D.quiz[asking(T)];if(!b||!q||T>=q.r)return;
+  if(q.say[b.dataset.j][1])go(q.r);else{picks.add(+b.dataset.j);show()}
+};
+$('more').onclick=()=>play(true);
+
+/* ---- playing ---- */
+let T=0,on=false,then=null,opened=false;
+const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function show(){
+  const t=opened?T:END-3,typing=drawCode(t),[pic,m]=drawStage(t),said=drawWords(t);drawList(t,m);drawQuiz(t);
+  const q=D.quiz[asking(t)];
+  $('status').textContent=q?'question':typing?'typing':m&&!m.idle&&!m.done?'running':'';
+  $('seek').value=T;$('clock').textContent=mm(T)+' / '+mm(END);
+  $('play').textContent=q&&!on?(T>=q.r?(q.top?'Run':'Type'):'Answer'):on?'Pause':T>=END?'Replay':'Play';$('big').hidden=opened;
+  story.key=[drawn,lines.style.transform,pic,said,listed,quizKey,$('status').textContent].join('|');
+}
+function tick(now){
+  if(!on)return;
+  // A phone can stamp a frame earlier than the tap that started it, so time never runs backwards here.
+  const was=T,gone=then===null?0:Math.max(0,Math.min(.1,(now-then)/1000));
+  T=Math.min(END,T+gone*$('speed').value);then=now;
+  const q=D.quiz.find(q=>was<q.a&&T>=q.a);
+  if(q){T=q.a;on=false}                        // wait here for the class, once, on the way in
+  if(T>=END)on=false;
+  show();if(on)requestAnimationFrame(tick);
+}
+function play(v){
+  const q=opened&&D.quiz[asking(T)];
+  if(v&&q){if(T<q.r){go(q.r);return}T=q.e}
+  if(v&&T>=END)T=0;
+  opened=true;const was=on;on=v;show();
+  if(on&&!was){then=null;requestAnimationFrame(tick)}
+}
+function go(t){opened=true;T=Math.max(0,Math.min(END,t));if(asking(T)>=0)on=false;show()}
+const step=d=>{const i=at(T);go(d>0?(S[i+1]?S[i+1].a:END):T-S[i].a>1.2||!i?S[i].a:S[i-1].a)};
+$('seek').max=END;
+$('jump').innerHTML=['The story',...D.names.map((n,i)=>`${i+1}. ${n}`)].map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+$('jump').onchange=e=>go(S.find(s=>s.n===+e.target.value).a);
+$('play').onclick=()=>play(!on);$('big').onclick=()=>play(true);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('seek').oninput=e=>go(+e.target.value);
+addEventListener('keydown',e=>{
+  if(/^(SELECT|INPUT)$/.test(e.target.tagName))return;
+  if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play(!on)}
+  if(e.key==='ArrowRight')step(1);
+  if(e.key==='ArrowLeft')step(-1);
+});
+const redo=()=>{measure();show()};
+new ResizeObserver(redo).observe($('app'));
+redo();document.fonts&&document.fonts.ready.then(redo);
+window.film=t=>{filming=true;document.body.classList.add('film');opened=true;on=false;T=t;show()};
+}
+</script>
+</body>
+</html>
