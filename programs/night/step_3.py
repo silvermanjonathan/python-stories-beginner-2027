@@ -4,8 +4,8 @@ WIDTH = 800
 HEIGHT = 600
 SKY = (25, 25, 112)
 MOON = (255, 255, 224)
-HILL = (34, 139, 34)
-GROUND = (1, 50, 32)
+HILL = (40, 110, 60)
+NEAR_HILL = (12, 62, 40)
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -21,8 +21,8 @@ while running:
     screen.fill(SKY)
 
     pygame.draw.circle(screen, MOON, (650, 120), 50)
-    pygame.draw.circle(screen, HILL, (200, 500), 180)
-    pygame.draw.rect(screen, GROUND, (0, 480, WIDTH, 120))
+    pygame.draw.circle(screen, HILL, (0, 1000), 640)
+    pygame.draw.circle(screen, NEAR_HILL, (600, 1300), 830)
 
     pygame.display.flip()
     clock.tick(60)

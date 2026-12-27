@@ -264,7 +264,7 @@ function pygameStage(m){
   cx.fillStyle='#0A3A3E';cx.fillRect(ox+6,14,w,440);
   cx.fillStyle='#EDE7D9';cx.fillRect(ox,8,w,38);
   text(title,ox+14,28,16,{a:'left'});
-  const z=s.zoom,how=z?`, zoomed in ${z[2]} times`:s.fast?`, ${s.fast} times faster`:'';
+  const z=s.zoom,how=z?`, zoomed in ${z[2]} times`+(s.slow?', in slow motion':''):s.fast?`, ${s.fast} times faster`:'';
   text(/^[\w.]+Error: /.test(fr.p[fr.p.length-1]||'')?'stopped with an error':idle?'stopped':m.done?(R.all?'drawn':'paused'):'running'+how,ox+w-14,28,16,{a:'right',b:500});
   cx.fillStyle=R.bg;cx.fillRect(ox,46,w,400);
   cx.save();cx.translate(ox,46);cx.scale(q,q);

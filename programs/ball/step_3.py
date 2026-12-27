@@ -8,7 +8,6 @@ FPS = 60
 BG = (244, 240, 230)
 BALL = (190, 60, 40)
 GRAVITY = 0.5
-KEEP = 0.8
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -33,7 +32,8 @@ while running:
     if x < R or x > WIDTH - R:
         vx = -vx
     if y > HEIGHT - R:
-        vy = -vy * KEEP
+        y = HEIGHT - R
+        vy = -vy
 
     frame = frame + 1
     if frame % 60 == 0:
