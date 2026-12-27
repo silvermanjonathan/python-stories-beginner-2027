@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from fill_in import starter
+from starters import STEPS, TIMES
 from style import code_block, link, page, toggle
 
 ROOT = HERE.parent
@@ -54,6 +56,35 @@ def length(s):
     return out + (f", {s['lessons']} mini lessons" if s["lessons"] else "")
 
 
+def starter_section(s):
+    """Write the starter file, and return the part of the page about it."""
+    folder = ROOT / "programs" / s["id"]
+    steps = [p.read_text() for p in sorted(folder.glob("step_*.py"))]
+    text, _, answers = starter(s["name"], steps, STEPS[s["id"]], TIMES[s["id"]])
+    file = f"Jonathan_{s['id']}_starter.py"
+    (folder / file).write_text(text)
+    rows = ""
+    for k, ((goal, _), lines) in enumerate(zip(STEPS[s["id"]], answers)):
+        rows += f'<h3>{f"Step {k}" if k else "Start"}</h3><p>{goal}</p>' + (code_block("\n".join(lines), context=steps[k]) if lines else "")
+    return ('<section class="chunk"><h2>Fill in the program as you watch</h2>'
+            '<p>The starter file has the same code as the video, in the same order, with blanks for you to fill in. A blank looks like this: <code>____</code></p>'
+            f'<div class="toolbar"><a class="btn" href="programs/{s["id"]}/{file}" download>Download the starter file</a></div>'
+            '<ol><li>Put your own first name at the start of the file name, in place of Jonathan.</li>'
+            '<li>Fill in the blanks for START, and run the program.</li>'
+            '<li>After each part of the video, search the file for the next step, such as <code>STEP 1</code>. Where it says PUT IN, select the lines and press Command and <code>/</code> to take the <code>#</code> away. '
+            'On Windows, press Control and <code>/</code>. Then fill in the blanks. Where it says TAKE OUT, delete the lines.</li>'
+            '<li>Run the program again.</li></ol>'
+            '<p>The top of the file says what each step does and when it comes in the video.</p>'
+            + toggle("blanks", "Show the answers", "Hide the answers", rows) + '</section>')
+
+
+def lessons_section(s):
+    where = f"{s['id']}_lessons.html" if (ROOT / "stories" / f"{s['id']}_lessons.html").exists() else f"{s['id']}.html#mini-lessons"
+    return (f'<section class="chunk"><h2>Mini lessons</h2><p>These {s["lessons"]} short lessons go back over the code in the story, with more questions. They take about {s["lesson_mins"]} minutes and have no sound. '
+            'You can play them on another day, or skip them.</p>'
+            f'<div class="toolbar"><a class="btn" href="stories/{where}">Play the mini lessons</a></div></section>')
+
+
 def story_page(group, n, s, before, after):
     base = slug(group, n, s)
     pills = [("Video", f"{s['mins']} minutes"), ("Questions", s["questions"])]
@@ -62,12 +93,14 @@ def story_page(group, n, s, before, after):
     b = []
     if s["before"]:
         b.append(f'<section class="opener"><h2>Teach this first</h2><p>{s["before"]}</p></section>')
-    more = (f"After the story come {s['lessons']} mini lessons with more questions, about {s['lesson_mins']} more minutes. The video does not have them."
-            if s["lessons"] else "This story has no mini lessons.")
     b.append(f'<section class="brief"><h2>Play the story</h2><img class="shot" src="img/{s["id"]}.jpg" alt="The finished program: {html.escape(s["name"].lower())}" width="636" height="386">'
              f'<div class="toolbar"><a class="btn big" href="stories/{s["id"]}.html">Play the story</a><a class="btn quiet" href="videos/{s["id"]}.mp4">Watch the video with sound</a></div>'
              '<p>In the video, a voice reads the story out loud, and you get 12 seconds for each question. The story you play has the same words and no sound. '
-             f'It stops at each question and waits until the class has picked an answer. {more}</p></section>')
+             f'It stops at each question and waits until the class has picked an answer.</p></section>')
+    if s.get("tries"):
+        b.append(starter_section(s))
+    if s["lessons"]:
+        b.append(lessons_section(s))
     b.append('<section class="objectives"><h2>New ideas</h2><ul>' + "".join(f"<li>{i}</li>" for i in s["ideas"]) + '</ul></section>')
     if s.get("tries"):
         code = (ROOT / "programs" / s["id"] / f"Jonathan_{s['id']}.py").read_text()
