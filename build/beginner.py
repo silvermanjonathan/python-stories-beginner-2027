@@ -1,15 +1,15 @@
-"""The beginner course: eleven stories in one path. The words on its story pages are here.
+"""The beginner course: twelve stories in one path. The words on its story pages are here.
 
 The words of the "Make your own program" page are in own.py.
 """
 COURSE = dict(
     hub="beginner_stories_hub", level="Beginner", title="Python stories: beginner",
-    sub="Eleven programs, each one built from almost nothing. Every program fixes one problem and runs into the next. Then you make one of your own.",
-    need="Before the first story, students should know variables, <code>print</code> and <code>if</code>, and how to run a file. The stories teach loops, lists, functions and dictionaries as they are needed.",
+    sub="Twelve programs, each one built from almost nothing. Every program fixes one problem and runs into the next. Then you make one of your own.",
+    need="Before the first story, students should know variables, <code>print</code> and <code>if</code>, and how to run a file. The stories teach loops, lists, functions and dictionaries as they are needed, and the last one teaches a first class.",
     own="When the class has done the stories, each student plans and builds a program of their own. It can also come sooner, any time after Pinball.",
     repo="python-stories-beginner-2027",
 )
-GROUPS = [dict(key="step", name="The eleven stories", why="Go in order. Each story uses ideas from the ones before it.", stories=[
+GROUPS = [dict(key="step", name="The twelve stories", why="Go in order. Each story uses ideas from the ones before it.", stories=[
     dict(id="night", page="night_scene", name="Night scene", title="A night scene, out of one dark window", mins=14, questions=12, lessons=5,
          story="An empty dark window gets a moon, a hill, a hundred stars and a small house.",
          ideas=["<code>x</code> counts across the window and <code>y</code> counts down from the top.", "A shape drawn later lands on top of a shape drawn earlier.", "A list can hold small lists, so each star keeps its own <code>x</code> and <code>y</code>."],
@@ -155,4 +155,16 @@ GROUPS = [dict(key="step", name="The eleven stories", why="Go in order. Each sto
              why="The wrong line never uses <code>direction</code>, so it always slides forward. Decoding has to slide back. Multiplying the key by -1 makes it a slide the other way."),
          discuss=[("You send the coded message to a friend. What else does your friend need to read it?", "The keyword. The program can decode the message only if it slides each letter back by the right amount."),
                   ("How should you tell your friend the keyword?", "In a different way from the message, such as face to face. If you send both together, anyone who gets the message can read it.")]),
+    dict(id="pet", page="pet", name="Pet", title="A house full of pets, out of one hungry number", mins=7, questions=4, lessons=0, narrated=1,
+         story="One number says how hungry a pet is. A second pet needs its own number, so one class builds every pet, and each pet keeps its own hunger.",
+         ideas=["A <code>class</code> is a plan for building things that have the same parts, such as pets that each have a name and a hunger.", "<code>__init__</code> runs once for each new pet and sets its first values.", "<code>self</code> is the one pet that the method is working on.", "<code>print</code> shows a value on the screen. <code>return</code> sends it back to the line that asked for it."],
+         before="", run="Three pets get hungrier every day, and there is one bowl of food a day. Type the name of the pet that eats, with its capital letter, and press Return.",
+         typed="Biscuit Waffle Pickle Biscuit Waffle",
+         tries=[('Pet("Pickle")]', 'Pet("Pickle"), Pet("Noodle")]', "A fourth pet, Noodle, prints every day. You did not have to copy any other line."), ("if self.hunger > 8:", "if self.hunger > 6:", "Every pet is grumpy on day 1, because each one starts the day with a hunger of 7.")],
+         bug=dict(
+             old="        self.hunger = self.hunger - 4",
+             new="        hunger = self.hunger - 4",
+             see="Feeding a pet does nothing. Type <code>Biscuit</code> on day 1, and Biscuit's hunger still goes from 7 to 9 on day 2.",
+             look="Look at the lines inside <code>def feed(self):</code>. Say which name each line changes, and which pet that name belongs to.",
+             why="<code>self.hunger</code> is the hunger that this pet keeps. Without <code>self</code> and the dot, <code>hunger</code> is a new variable that is gone when <code>feed</code> ends, so the pet's own hunger never changes.")),
 ])]
