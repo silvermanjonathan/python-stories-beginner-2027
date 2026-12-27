@@ -99,10 +99,9 @@ def story_page(group, n, s, before, after):
     b = []
     if s["before"]:
         b.append(f'<section class="opener"><h2>Teach this first</h2><p>{s["before"]}</p></section>')
-    b.append(f'<section class="brief"><h2>Play the story</h2><img class="shot" src="img/{s["id"]}.jpg" alt="The finished program: {html.escape(s["name"].lower())}" width="636" height="386">'
-             f'<div class="toolbar"><a class="btn big" href="stories/{s["id"]}.html">Play the story</a><a class="btn quiet" href="videos/{s["id"]}.mp4">Watch the video with sound</a></div>'
-             '<p>In the video, a voice reads the story out loud, and you get 12 seconds for each question. The story you play has the same words and no sound. '
-             f'It stops at each question and waits until the class has picked an answer.</p></section>')
+    b.append(f'<section class="brief"><h2>Watch the story</h2><img class="shot" src="img/{s["id"]}.jpg" alt="The finished program: {html.escape(s["name"].lower())}" width="636" height="386">'
+             f'<div class="toolbar"><a class="btn big" href="videos/{s["id"]}.mp4">Watch the video</a></div>'
+             '<p>A voice reads the story out loud. You get 12 seconds for each question, so pause the video if the class needs more time to pick an answer.</p></section>')
     if s.get("tries"):
         b.append(starter_section(s))
     if s["lessons"]:
@@ -193,7 +192,7 @@ def own_page():
 
 def hub():
     b = ['<section class="opener"><h2>How a story works</h2><p>A story starts with a tiny program. It works, but something is wrong with it, so you fix that, and the fix leads to the next problem. '
-         'Before new code is typed, the story asks a multiple choice question. Let the class vote, and then pick an answer.</p>'
+         'Before new code is typed, the story asks a multiple choice question. Let the class vote before the video shows the answer. Pause the video if you need more time.</p>'
          f'<p>{COURSE["need"]}</p></section>']
     total = 0
     for g in GROUPS:
