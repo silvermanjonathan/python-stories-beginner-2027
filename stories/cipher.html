@@ -96,6 +96,8 @@ a.go{color:var(--gold);font-weight:700;flex:none}
 #list .vs{display:flex;flex-wrap:wrap;gap:.1em 1.6em;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.08em}
 .film #top{padding-bottom:14px}
 #code #ask{font-size:clamp(18px,min(1.95vw,3.45vh),38px)}#quiz{justify-content:safe center!important}#opts button{overflow-wrap:anywhere}#code #quiz{gap:clamp(6px,1.6vh,20px)}
+@media(min-width:761px){body:not(.film) .lesson #top{height:calc(57vh - 60px);height:calc(57dvh - 60px)}body:not(.film) .lesson #words{font-size:clamp(17px,min(2.05vw,3.6vh),40px)}}
+@media(min-width:761px){body:not(.film) .lesson.long #top{height:32vh;height:32dvh}}
 @media(max-width:760px){#top{grid-template-rows:auto auto}#app #list{min-height:9.2em}#code #ask{font-size:18px}h1#name{display:block;font-size:15px}#code #quiz{top:-150px;justify-content:center}}
 </style>
 </head>
@@ -181,10 +183,22 @@ function measure(){
   lines.innerHTML='<div class="ln"><u>1</u><span id="ch">0000000000</span></div>';
   metrics={h:lines.firstChild.getBoundingClientRect().height,w:$('ch').getBoundingClientRect().width/10,left:$('ch').offsetLeft};drawn='';
 }
-let smallOn=null;
+let smallOn=null,fitOn='';
+// a lesson's small program is seen whole while the class answers: a long one gets smaller type, down to three quarters
+function fit(rows){
+  const key=rows+':'+view.clientHeight;if(key===fitOn)return;
+  lines.style.fontSize='';measure();
+  const size=parseFloat(getComputedStyle(lines).fontSize),room=view.clientHeight/((rows+.15)*metrics.h);
+  if(rows&&room<1){lines.style.fontSize=Math.max(Math.min(size,12),size*.75,size*room)+'px';measure()}
+  fitOn=key;
+}
 function drawCode(t){
   const b=S[at(t)],d=D.docs[b.doc],s=editor(t,d),small=!!d.small;
-  if(small!==smallOn){smallOn=small;$('app').classList.toggle('try',small);measure()}
+  if(small!==smallOn){smallOn=small;$('app').classList.toggle('try',small);fitOn='';measure()}
+  const size=small&&!filming?(s.e?s.e.doc.slice(0,s.e.s)+s.e.t:'').split('\n').length:0,q=D.quiz[asking(t)];
+  if(!filming)$('app').classList.toggle('lesson',b.n>0);
+  $('app').classList.toggle('long',size>9&&!!q&&!!q.top&&t<q.r);   // a long program gets more of the page until the answer shows
+  fit(size);
   const rows=b.rows||(b.quiet?[frame(b,t).line]:null);
   const on=!rows&&s.caret>=0&&(s.typing||Math.floor(t*2)%2===0)&&!b.tour,fresh=rows?[]:s.spans||[];
   const key=[b.doc,s.key,on,!!b.tour,rows].join();
@@ -420,6 +434,14 @@ function drawList(t,m){
   if(h!==listed){listed=h;$('list').innerHTML=h}
   $('list').style.visibility=h?'':'hidden';
 }
+let snugOn='',snugKey='';
+function snug(n){                               // in a lesson no value is cut off: the words get a little smaller when the values under them need the room
+  if(filming||!n)return;
+  const w=$('words'),key=segOn+listed+innerWidth+'x'+innerHeight;if(key===snugKey)return;snugKey=key;
+  if(snugOn!==segOn){snugOn=segOn;w.style.fontSize=''}
+  const over=e=>e.scrollHeight>e.clientHeight+2;
+  for(let i=0;i<8&&(over($('say'))||over($('list')));i++)w.style.fontSize=parseFloat(getComputedStyle(w).fontSize)*.95+'px';
+}
 let picks=new Set,quizOn=-1,quizKey='',filming=false;
 function drawQuiz(t){
   const i=asking(t),q=D.quiz[i];
@@ -447,7 +469,7 @@ $('more').onclick=()=>play(true);
 let T=START,on=false,then=null,opened=false;
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function show(){
-  const t=opened?T:PART?START:END-3,typing=drawCode(t),[pic,m]=drawStage(t),said=drawWords(t);drawList(t,m);drawQuiz(t);
+  const t=opened?T:PART?START:END-3,typing=drawCode(t),[pic,m]=drawStage(t),said=drawWords(t);drawList(t,m);snug(S[at(t)].n);drawQuiz(t);
   const q=D.quiz[asking(t)];
   $('status').textContent=q?'question':typing?'typing':m&&!m.idle&&!m.done?'running':'';
   $('seek').value=T;$('clock').textContent=mm(T-START)+' / '+mm(END-START);
@@ -485,10 +507,10 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')step(1);
   if(e.key==='ArrowLeft')step(-1);
 });
-const redo=()=>{measure();show()};
+const redo=()=>{fitOn=snugKey='';measure();show()};
 new ResizeObserver(redo).observe($('app'));
 redo();document.fonts&&document.fonts.ready.then(redo);
-window.film=t=>{filming=true;document.body.classList.add('film');opened=true;on=false;T=t;show()};
+window.film=t=>{filming=true;$('words').style.fontSize='';document.body.classList.add('film');opened=true;on=false;T=t;show()};
 }
 </script>
 </body>
