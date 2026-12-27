@@ -299,7 +299,7 @@ def sections(advanced):
     A = lambda yes, no: yes if advanced else no
     b = []
     b.append('<section class="opener"><h2>How this page works</h2>'
-             "<p>The stories gave you a program to build. Here you decide what the program is. You plan it, build it in six steps, "
+             "<p>On this page you choose what to build. You plan it, build it in six steps, "
              + A("test it with a partner, and then explain your choices to the class.</p>", "and then explain your choices to the class.</p>")
              + "<p>A program that fits this page has <b>many</b> of one thing, such as fish, and <b>one</b> thing that you move, such as a diver.</p></section>")
 
@@ -340,8 +340,8 @@ def sections(advanced):
              + choose("p1", "Your plan says that each balloon has a color, but no line of your program uses the color. What should you do?",
                       "Use the color in the line that draws the balloon, or take it out of the plan.",
                       [("Leave it. More numbers make a better program.", "A number that nothing uses does not change the program. It only makes it harder to read."),
-                       ("Put the colors in a second list.", "Two lists that must stay level are easy to break, and the color would still not be used.")],
-                      "Everything in the plan should have a job in the program.")
+                       ("Put the colors in a second list.", "It is easy to change one list and forget the other, and the color would still not be used.")],
+                      "The program should use every number in the plan.")
              + "<h3>Cut your program into jobs</h3><p>Say your own six jobs to your partner, in order. After each one, say what you will look at to know that it works.</p>"
              + think("p2", "Is every job small enough?", "A job is small enough if you can check it by running the program one time. “Make the game” is too big. “Bring the rain back to the top” is small enough.", "Show how to tell")
              + "</section>")
@@ -397,7 +397,7 @@ def sections(advanced):
     # ------------------------------------------------ test with a partner
     if advanced:
         b.append('<section class="chunk"><h2>Part 4. Test it with a partner</h2>'
-                 "<p>You know how your program should be used, so you will not try the strange things. A partner will. Trade computers and follow these rules:</p>"
+                 "<p>You know how your program should be used. Your partner does not, so your partner can find mistakes that you miss. Trade computers and follow these rules:</p>"
                  + ul(["The tester gets the arrow keys and no explanation.", "The programmer watches and does not help.",
                        "The tester says out loud what they are trying to do.", "The tester also tries to break it: hold a key for ten seconds, press two keys together, do nothing for a minute."], "ol")
                  + "<p>Then the tester answers three questions:</p>"
