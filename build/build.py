@@ -56,37 +56,24 @@ def footer():
 def length(s):
     if s.get("slot"):
         return "Coming soon"
-    out = f"{s['mins']} minutes"
-    if s.get("questions"):
-        out += f", {s['questions']} questions"
-        if s["lessons"]:
-            out += f", {s['lessons']} mini lessons"
-    elif s.get("student"):
-        out += ", video, from a student project"
-    return out
+    out = f"{s['mins']} minute video, {s['questions']} questions"
+    return out + (f", {s['lessons']} mini lessons" if s["lessons"] else "")
 
 
 def story_page(group, n, s, before, after):
     base = slug(group, n, s)
-    pills = [("Length", f"{s['mins']} minutes")]
-    if s.get("questions"):
-        pills.append(("Questions", s["questions"]))
-        if s["lessons"]:
-            pills.append(("Mini lessons", s["lessons"]))
+    pills = [("Video", f"{s['mins']} minutes"), ("Questions", s["questions"])]
+    if s["lessons"]:
+        pills.append(("Mini lessons", s["lessons"]))
     b = []
     if s["before"]:
         b.append(f'<section class="opener"><h2>Teach this first</h2><p>{s["before"]}</p></section>')
-    if s.get("student"):
-        b.append(f'<section class="brief"><h2>Watch the story</h2><video controls preload="metadata" poster="img/{s["id"]}.jpg" src="videos/{s["id"]}.mp4"></video>'
-                 '<p>The video has no sound, so read the words out loud together. When a question comes up, pause the video and let the class choose an answer. Mini lessons come after the story.</p>'
-                 '<p class="note">This story was made from a student\'s project.</p></section>')
-    else:
-        after_story = "The mini lessons come after the story. " if s["lessons"] else "This story has no mini lessons. "
-        video = "In the video, a voice reads the words out loud. " if s.get("narrated") else "The video shows the same thing without waiting: "
-        video += "It gives you 12 seconds for each question." if s.get("narrated") else "it gives you 12 seconds for each question."
-        b.append(f'<section class="brief"><h2>Play the story</h2><img class="shot" src="img/{s["id"]}.jpg" alt="The finished program: {html.escape(s["name"].lower())}" width="636" height="386">'
-                 f'<div class="toolbar"><a class="btn big" href="stories/{s["id"]}.html">Play the story</a><a class="btn quiet" href="videos/{s["id"]}.mp4">Watch it as a video</a></div>'
-                 f'<p>The story stops at each question and waits until the class has picked an answer. {after_story}{video}</p></section>')
+    more = (f"After the story come {s['lessons']} mini lessons with more questions, about {s['lesson_mins']} more minutes. The video does not have them."
+            if s["lessons"] else "This story has no mini lessons.")
+    b.append(f'<section class="brief"><h2>Play the story</h2><img class="shot" src="img/{s["id"]}.jpg" alt="The finished program: {html.escape(s["name"].lower())}" width="636" height="386">'
+             f'<div class="toolbar"><a class="btn big" href="stories/{s["id"]}.html">Play the story</a><a class="btn quiet" href="videos/{s["id"]}.mp4">Watch the video with sound</a></div>'
+             '<p>In the video, a voice reads the story out loud, and you get 12 seconds for each question. The story you play has the same words and no sound. '
+             f'It stops at each question and waits until the class has picked an answer. {more}</p></section>')
     b.append('<section class="objectives"><h2>New ideas</h2><ul>' + "".join(f"<li>{i}</li>" for i in s["ideas"]) + '</ul></section>')
     if s.get("tries"):
         code = (ROOT / "programs" / s["id"] / f"Jonathan_{s['id']}.py").read_text()
@@ -173,7 +160,7 @@ def own_page():
 
 def hub():
     b = ['<section class="opener"><h2>How a story works</h2><p>A story starts with a tiny program. It works, but something is wrong with it, so you fix that, and the fix leads to the next problem. '
-         'Before new code is typed, the story asks a multiple choice question. Read the words out loud, let the class vote, and then pick an answer.</p>'
+         'Before new code is typed, the story asks a multiple choice question. Let the class vote, and then pick an answer.</p>'
          f'<p>{COURSE["need"]}</p></section>']
     total = 0
     for g in GROUPS:
@@ -186,7 +173,7 @@ def hub():
             items += (f'<li><span class="n">{n}</span><div><a href="{link(slug(g, n, s))}">{s["name"]}</a><span class="meta">{length(s)}</span><p>{s["story"]}</p></div>'
                       f'<img src="img/{s["id"]}.jpg" alt="" width="636" height="386" loading="lazy"></li>')
         mins = sum(s["mins"] for s in g["stories"])
-        b.append(f'<section><h2>{g["name"]}</h2><p>{g["why"]} About {mins} minutes of stories.</p><ol class="sessionlist">{items}</ol></section>')
+        b.append(f'<section><h2>{g["name"]}</h2><p>{g["why"]} About {mins} minutes of video.</p><ol class="sessionlist">{items}</ol></section>')
     b.append(f'<section><h2>Your own program</h2><p>{COURSE["own"]}</p><ol class="sessionlist"><li><div><a href="{link("make_your_own")}">Make your own program</a>'
              '<span class="meta">a starter file and six steps</span><p>You choose the idea. The page helps you plan it, build it and explain it.</p></div>'
              '<img src="img/fish_tank.jpg" alt="" width="636" height="477" loading="lazy"></li></ol></section>')
@@ -194,7 +181,7 @@ def hub():
              '<pre><code>python3 -m pip install pygame</code></pre><p>The stories play in a web browser, so they need nothing installed.</p></section>')
     count = sum(1 for g in GROUPS for s in g["stories"] if not s.get("slot"))
     body = top(f'Python stories &middot; {COURSE["level"]} &middot; 2027', COURSE["title"], COURSE["sub"],
-               [("Stories", count), ("Playing time", f"about {total} minutes"), ("Library", "pygame")]) + '<main><div class="wrap">' + "".join(b) + '</div></main>' + footer()
+               [("Stories", count), ("Videos", f"about {total} minutes"), ("Library", "pygame")]) + '<main><div class="wrap">' + "".join(b) + '</div></main>' + footer()
     (ROOT / (COURSE["hub"] + ".html")).write_text(page(COURSE["title"], body, head_extra=EXTRA))
 
 
