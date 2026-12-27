@@ -79,7 +79,7 @@ button,select{padding:0 11px}}
 <body>
 <div id="app">
 <div id="top">
-<div id="stage"><canvas id="cv" role="img" aria-label="The pygame window with the snake"></canvas><button id="big">Play the story</button><a id="after" href="snake_lessons.html" hidden>Next: seven mini lessons</a></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="The pygame window with the snake"></canvas><button id="big">Play the story</button></div>
 <div id="say"><h1>Snake, out of one little square</h1><p id="words"></p><div id="list" aria-hidden="true"></div></div>
 </div>
 <div id="code"><div id="file"><span>snake.py</span><span id="status"></span></div><div id="view"><div id="lines"></div></div>
@@ -304,7 +304,7 @@ const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function show(){
   draw(opened?T:END-5);
   $('seek').value=T;$('clock').textContent=mm(T)+' / '+mm(END);
-  $('play').textContent=asking(T)>=0&&opened&&!on?(T>=D.quiz[asking(T)].r?'Type':'Answer'):on?'Pause':T>=END?'Replay':'Play';$('big').hidden=opened;$('after').hidden=filming||T<END;
+  $('play').textContent=asking(T)>=0&&opened&&!on?(T>=D.quiz[asking(T)].r?'Type':'Answer'):on?'Pause':T>=END?'Replay':'Play';$('big').hidden=opened;
 }
 function tick(now){
   if(!on)return;

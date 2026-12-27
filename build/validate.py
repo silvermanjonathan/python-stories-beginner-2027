@@ -11,13 +11,16 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+from fill_in import code_only, follow, starter
+from starters import STEPS, TIMES
+
 C = importlib.import_module((HERE / "course.txt").read_text().strip())
 bad = []
 
 pages = list(ROOT.glob("*.html"))
 for page in pages:
     text = page.read_text()
-    for ref in re.findall(r'(?:href|src|poster)="([^"#]+)"', text):
+    for ref in re.findall(r'(?:href|src|poster)="([^"#]+)(?:#[^"]*)?"', text):
         if not ref.startswith("http") and not (ROOT / ref.split("?")[0]).exists():
             bad.append(f"{page.name}: {ref} is missing")
     if "\u2014" in text:
@@ -62,6 +65,26 @@ def run(code, label, typed="1 9 2 8 3", may_fail=False):
     return r.stdout
 
 
+# Do what each starter file says, with the right answers in the blanks. After every step it has to be that step's file.
+starters = 0
+for group in C.GROUPS:
+    for s in group["stories"]:
+        if not s.get("tries"):
+            continue
+        folder = ROOT / "programs" / s["id"]
+        steps = [p.read_text() for p in sorted(folder.glob("step_*.py"))]
+        plan = STEPS[s["id"]]
+        text, fills, _ = starter(s["name"], steps, plan, TIMES[s["id"]])
+        if (folder / f"Jonathan_{s['id']}_starter.py").read_text() != text:
+            bad.append(f"{s['id']}: the starter file is old, so run build.py")
+        for k, step in enumerate(steps):
+            by_hand = k and not plan[k][1]           # the file asks for one change by hand, then to change it back
+            if not by_hand and follow(text, fills, k) != code_only(step):
+                bad.append(f"{s['id']}: the starter file is not the same as step_{k}.py after step {k}")
+        starters += 1
+        if s["lessons"] and not (ROOT / "stories" / f"{s['id']}_lessons.html").exists() and "#mini-lessons" not in (ROOT / "stories" / f"{s['id']}.html").read_text():
+            bad.append(f"stories/{s['id']}.html: does not open at #mini-lessons")
+
 runs = 0
 for group in C.GROUPS:
     for s in group["stories"]:
@@ -82,5 +105,5 @@ for group in C.GROUPS:
 for path in sorted((ROOT / "programs" / "own").glob("*.py")):
     run(path.read_text(), f"own/{path.name}")
     runs += 1
-print("\n".join(bad) or f"ok: {len(pages)} pages, {runs} program runs")
+print("\n".join(bad) or f"ok: {len(pages)} pages, {runs} program runs, {starters} starter files")
 sys.exit(bool(bad))
