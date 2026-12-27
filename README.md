@@ -18,9 +18,9 @@ The stories go in order, because each one uses ideas from the ones before it.
 | `beginner_stories_hub.html` | Course home. |
 | `step_*.html` | One page for each story: what to teach first, the story, the new ideas, the program, and changes to try. |
 | `make_your_own.html` | A page where students plan, build and explain a program of their own. |
-| `stories/` | The stories that stop at each question and wait for an answer, with the mini lessons after them. They have no sound. |
-| `videos/` | The same stories as videos, with a voice that reads the words. They do not have the mini lessons. |
-| `programs/` | Each finished program, and the program after each step. `broken.py` is the program with one mistake to find. `own/` has the starter file for students' own programs. |
+| `stories/` | The stories that stop at each question and wait for an answer. The mini lessons open from their own link on the story's page. They have no sound. |
+| `videos/` | The same stories as videos, with a voice that reads the words. The mini lessons are not in them. |
+| `programs/` | Each finished program, the program after each step, and a starter file with blanks to fill in during the video. `broken.py` is the program with one mistake to find. `own/` has the starter file for students' own programs. |
 | `build/` | What writes the pages. |
 
 ## Changing the pages
@@ -32,5 +32,8 @@ python3 build/build.py
 python3 build/validate.py
 ```
 
+The blanks and the step sentences of the starter files are in `build/starters.py`. `build.py` makes each starter file from them and the step files.
+
 `validate.py` needs pygame. It checks every link, runs every finished program, and runs every change on the
-"Change the program" lists. The build writes the `broken.py` files and `programs/own/`, so do not edit those by hand.
+"Change the program" lists. It also fills in every starter file and checks that it matches the step files after every step.
+The build also writes the `broken.py` files and `programs/own/`, so do not edit those by hand.
