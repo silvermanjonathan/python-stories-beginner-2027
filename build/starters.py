@@ -176,6 +176,24 @@ STEPS = {
         ("Count down, so the function knows when to stop.", ["if depth > «0»:", "(x - 100, y - 70, «depth - 1»)", "(x + 100, y - 70, «depth - 1»)", "branches(320, 300, «4»)"]),
         ("Make every row of branches shorter than the last one.", ["(x - «spread», y - «rise»), 4)", "spread / «2», rise * «0.7»", "branches(320, 300, «150», «90», «7»)"]),
     ],
+    "survey": [
+        ("Draw one bar for six votes.", ["count = «6»", "TALL = «20»", "WIDE = «80»", "WIDE, «count * TALL»)"]),
+        ("Make the bar stand on the floor.", ["(x, «FLOOR - count * TALL», WIDE"]),
+        ("Count the votes in a list, and draw a bar for each snack. The bars will all be in the same place.", ["counts = «{}»", "for vote in «votes»:", "counts.«get»(vote, 0) «+ 1»", "for snack in «counts»:", "count = counts[«snack»]"]),
+        ("Take a step to the right after each bar.", ["x = x + «WIDE» + «20»"]),
+        ("Print the name and the count of each snack.", ["{«snack»}: {counts[«snack»]}"]),
+        ("Ask the class for its votes.", ["votes = «[]»", "while vote «!=» \"stop\":", "votes.«append»(vote)"]),
+        ("Clean each answer before it goes into the list.", ["vote.«strip»().«lower»()"]),
+    ],
+    "tries": [
+        ("Open one lock, and draw the number of tries as a bar.", ["tries = «count_tries»(\"47039162\")", "FLOOR - «tries * 4», WIDE - 1, «tries * 4»)"]),
+        ("Open 90 locks, and draw a bar for each one.", ["LOCKS = «90»", "code + random.«choice»(DIGITS)", "results = «[]»", "in range(«LOCKS»)", "for tries in «results»:", "x = x + «WIDE»"]),
+        ("Count how many locks took each number of tries, and draw the counts.", ["counts = «{}»", "counts.get(tries, «0») + 1", "for tries in «counts»:", "tall = counts[«tries»] * 20", "(«tries» * WIDE,"]),
+        ("Open 2,000 locks, and make the bars shorter.", ["LOCKS = «2000»", "counts[tries] * «2»"]),
+        ("Make the codes out of birthdays.", ["random.randint(1, «12»)", "random.randint(1, «28»)", "{day:02}{«year»}", "count_tries(«birthday_code»())"]),
+        ("Write two functions, and draw both hills in one window. The orange hill will cover a part of the other one.", ["def survey(name, «make_code»):", "count_tries(«make_code»())", "sum(results) / «LOCKS»", "«return» counts", "def draw_hill(counts, «color», «floor»):", "survey(\"birthday codes\", «birthday_code»)", "draw_hill(birthday_counts, «ORANGE», FLOOR)"]),
+        ("Put the first hill higher up in the window, so you can see both.", ["TEAL, «190»)"]),
+    ],
 }
 
 # When the voice starts each step in the video, and when its last line is typed.
@@ -200,4 +218,6 @@ TIMES = {
     "rules": "0:00 to 0:50, 1:01 to 1:02, 1:24 to 2:11, 2:34 to 4:02, 4:54 to 5:32, 5:58 to 7:02",
     "sparks": "0:00 to 0:34, 1:01 to 2:37, 3:30 to 3:40, 4:27 to 5:49, 6:42 to 7:37",
     "tree": "0:00 to 0:27, 1:16 to 1:41, 2:31 to 2:38, 3:36 to 4:06, 4:32 to 5:31",
+    "survey": "0:00 to 0:23, 1:17 to 1:20, 2:15 to 3:00, 3:48 to 3:50, 4:12 to 4:19, 5:14 to 5:30, 6:39 to 6:42",
+    "tries": "0:00 to 0:33, 0:55 to 2:06, 2:37 to 3:34, 3:57 to 4:00, 5:10 to 5:34, 6:03 to 7:32, 7:53 to 7:54",
 }

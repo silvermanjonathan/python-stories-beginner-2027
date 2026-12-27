@@ -1,0 +1,38 @@
+import pygame
+
+# ---- main variables ----
+WIDTH = 600
+HEIGHT = 400
+FPS = 60
+BG = (244, 240, 230)
+RED = (190, 60, 40)
+FLOOR = 380
+TALL = 20
+WIDE = 80
+
+votes = ["chips", "fruit", "chips", "cookies", "chips", "fruit",
+         "chips", "cookies", "chips", "fruit", "chips"]
+
+counts = {}
+for vote in votes:
+    counts[vote] = counts.get(vote, 0) + 1
+
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+clock = pygame.time.Clock()
+
+running = 1
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = 0
+
+    screen.fill(BG)
+    x = 40
+    for snack in counts:
+        count = counts[snack]
+        pygame.draw.rect(screen, RED, (x, FLOOR - count * TALL, WIDE, count * TALL))
+    pygame.display.flip()
+    clock.tick(FPS)
+
+pygame.quit()
