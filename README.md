@@ -16,8 +16,8 @@ The stories go in order, because each one uses ideas from the ones before it.
 |---|---|
 | `beginner_stories_hub.html` | Course home. |
 | `step_*.html` | One page for each story: what to teach first, the story, the new ideas, the program, and changes to try. |
-| `stories/` | The stories that stop at each question and wait for an answer. |
-| `videos/` | The same stories as videos. Pet has a voice that reads the words, and the others are silent. |
+| `stories/` | The stories that stop at each question and wait for an answer, with the mini lessons after them. They have no sound. |
+| `videos/` | The same stories as videos, with a voice that reads the words. They do not have the mini lessons. |
 | `programs/` | Each finished program, and the program after each step. |
 | `build/` | What writes the pages. |
 
