@@ -52,7 +52,9 @@ def length(s):
         return "Coming soon"
     out = f"{s['mins']} minutes"
     if s.get("questions"):
-        out += f", {s['questions']} questions, {s['lessons']} mini lessons"
+        out += f", {s['questions']} questions"
+        if s["lessons"]:
+            out += f", {s['lessons']} mini lessons"
     elif s.get("student"):
         out += ", video, from a student project"
     return out
@@ -62,7 +64,9 @@ def story_page(group, n, s, before, after):
     base = slug(group, n, s)
     pills = [("Length", f"{s['mins']} minutes")]
     if s.get("questions"):
-        pills += [("Questions", s["questions"]), ("Mini lessons", s["lessons"])]
+        pills.append(("Questions", s["questions"]))
+        if s["lessons"]:
+            pills.append(("Mini lessons", s["lessons"]))
     b = []
     if s["before"]:
         b.append(f'<section class="opener"><h2>Teach this first</h2><p>{s["before"]}</p></section>')
@@ -71,9 +75,12 @@ def story_page(group, n, s, before, after):
                  '<p>The video has no sound, so read the words out loud together. When a question comes up, pause the video and let the class choose an answer. Mini lessons come after the story.</p>'
                  '<p class="note">This story was made from a student\'s project.</p></section>')
     else:
+        after_story = "The mini lessons come after the story. " if s["lessons"] else "This story has no mini lessons. "
+        video = "In the video, a voice reads the words out loud. " if s.get("narrated") else "The video shows the same thing without waiting: "
+        video += "It gives you 12 seconds for each question." if s.get("narrated") else "it gives you 12 seconds for each question."
         b.append(f'<section class="brief"><h2>Play the story</h2><img class="shot" src="img/{s["id"]}.jpg" alt="The finished program: {html.escape(s["name"].lower())}" width="636" height="386">'
                  f'<div class="toolbar"><a class="btn big" href="stories/{s["id"]}.html">Play the story</a><a class="btn quiet" href="videos/{s["id"]}.mp4">Watch it as a video</a></div>'
-                 '<p>The story stops at each question and waits until the class has picked an answer. The mini lessons come after the story. The video shows the same thing without waiting: it gives you 12 seconds for each question.</p></section>')
+                 f'<p>The story stops at each question and waits until the class has picked an answer. {after_story}{video}</p></section>')
     b.append('<section class="objectives"><h2>New ideas</h2><ul>' + "".join(f"<li>{i}</li>" for i in s["ideas"]) + '</ul></section>')
     if s.get("tries"):
         code = (ROOT / "programs" / s["id"] / f"Jonathan_{s['id']}.py").read_text()

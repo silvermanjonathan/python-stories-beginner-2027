@@ -1,7 +1,7 @@
 # python-stories-beginner-2027
 
-Nine Python stories for beginners in grades 5 to 8. Each story builds one program a step at a
-time. Every step fixes a problem and leads to the next one. Mini lessons follow each story.
+Ten Python stories for beginners in grades 5 to 8. Each story builds one program a step at a
+time. Every step fixes a problem and leads to the next one. Mini lessons follow every story except Pet.
 
 ## The website
 
@@ -17,7 +17,7 @@ The stories go in order, because each one uses ideas from the ones before it.
 | `beginner_stories_hub.html` | Course home. |
 | `step_*.html` | One page for each story: what to teach first, the story, the new ideas, the program, and changes to try. |
 | `stories/` | The stories that stop at each question and wait for an answer. |
-| `videos/` | The same stories as silent videos.  |
+| `videos/` | The same stories as videos. Pet has a voice that reads the words, and the others are silent. |
 | `programs/` | Each finished program, and the program after each step. |
 | `build/` | What writes the pages. |
 

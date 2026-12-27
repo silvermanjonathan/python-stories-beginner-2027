@@ -1,11 +1,11 @@
-"""The beginner course: nine stories in one path. Every word on its pages is here."""
+"""The beginner course: ten stories in one path. Every word on its pages is here."""
 COURSE = dict(
     hub="beginner_stories_hub", level="Beginner", title="Python stories: beginner",
-    sub="Nine programs, each one built from almost nothing. Every program fixes one problem and runs into the next.",
-    need="Before the first story, students should know variables, <code>print</code> and <code>if</code>, and how to run a file. The stories teach loops, lists, functions and dictionaries as they are needed.",
+    sub="Ten programs, each one built from almost nothing. Every program fixes one problem and runs into the next.",
+    need="Before the first story, students should know variables, <code>print</code> and <code>if</code>, and how to run a file. The stories teach loops, lists, functions and dictionaries as they are needed, and the last one teaches a first class.",
     repo="python-stories-beginner-2027",
 )
-GROUPS = [dict(key="step", name="The nine stories", why="Go in order. Each story uses ideas from the ones before it.", stories=[
+GROUPS = [dict(key="step", name="The ten stories", why="Go in order. Each story uses ideas from the ones before it.", stories=[
     dict(id="night", page="night_scene", name="Night scene", title="A night scene, out of one dark window", mins=14, questions=12, lessons=5,
          story="An empty dark window gets a moon, a hill, a hundred stars and a small house.",
          ideas=["<code>x</code> counts across the window and <code>y</code> counts down from the top.", "A shape drawn later lands on top of a shape drawn earlier.", "A list can hold small lists, so each star keeps its own <code>x</code> and <code>y</code>."],
@@ -56,4 +56,9 @@ GROUPS = [dict(key="step", name="The nine stories", why="Go in order. Each story
          before="Show <code>input</code>, which waits for the player to type, and <code>int</code>, which changes the type from text to a number.",
          run="Two players take turns in the terminal. Type the number of a square and press Return.",
          tries=[('marks = ["X", "O"]', 'marks = ["O", "X"]', "O goes first."), ('print("It is a draw.")', 'print("Nobody wins. Play again!")', "The message at the end of a draw is different.")]),
+    dict(id="pet", page="pet", name="Pet", title="A house full of pets, out of one hungry number", mins=7, questions=4, lessons=0, narrated=1,
+         story="One number says how hungry a pet is. A second pet needs its own number, so one class builds every pet, and each pet keeps its own hunger.",
+         ideas=["A <code>class</code> is a plan for building things that have the same parts, such as pets that each have a name and a hunger.", "<code>__init__</code> runs once for each new pet and sets its first values.", "<code>self</code> is the one pet that the method is working on.", "<code>print</code> shows a value on the screen. <code>return</code> sends it back to the line that asked for it."],
+         before="", run="Three pets get hungrier every day, and there is one bowl of food a day. Type the name of the pet that eats, with its capital letter, and press Return.",
+         tries=[('Pet("Pickle")]', 'Pet("Pickle"), Pet("Noodle")]', "A fourth pet, Noodle, prints every day. You did not have to copy any other line."), ("if self.hunger > 8:", "if self.hunger > 6:", "Every pet is grumpy on day 1, because each one starts the day with a hunger of 7.")]),
 ])]
